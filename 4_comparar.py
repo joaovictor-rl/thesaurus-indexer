@@ -1,10 +1,10 @@
 import json
 import random
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib.pyplot as plt
-import nltk
 
 ALGORITMOS = ["tfidf", "mllm"]
 # com pouco treino o resultado varia muito conforme os artigos sorteados, então esses tamanhos
@@ -98,31 +98,39 @@ def desenhar(curva, f1_llm):
 
 
 if __name__ == "__main__":
-    nltk.download("punkt_tab", quiet=True)  # usado pelo analisador de português do Annif
-    annif("load-vocab", "tbci", "dados/tbci.ttl")
-
     gabarito = ler("resultados/teste.jsonl")
-    treino = open("dados/annif_treino.jsonl", encoding="utf-8").readlines()
+    # linhas mais novas substituem as antigas do mesmo artigo (quando um erro foi refeito)
     llm = {r["id"]: r["descritores"] for r in ler("resultados/llm.jsonl")}
     if len(llm) < len(gabarito):
         print(f"Aviso: o LLM indexou só {len(llm)} de {len(gabarito)} artigos; os que faltam contam como erro.")
 
-    tabela = {"LLM + TBCI": avaliar(llm, gabarito)}
-    curva = {"tamanhos": tamanhos(len(treino))}
-    # os dois algoritmos treinam ao mesmo tempo, cada um em uma thread (o Annif guarda cada modelo numa pasta própria)
-    with ThreadPoolExecutor(len(ALGORITMOS)) as grupo:
-        resultados = grupo.map(lambda a: curva_do_algoritmo(a, treino, gabarito, curva["tamanhos"]), ALGORITMOS)
-        for algoritmo, (f1s, sugestoes) in zip(ALGORITMOS, resultados):
-            curva[algoritmo] = f1s
-            for quantos in (3, 5):
-                tabela[f"Annif {algoritmo.upper()} (top {quantos})"] = avaliar(
-                    {k: v[:quantos] for k, v in sugestoes.items()}, gabarito)
+    if "--so-llm" in sys.argv:
+        # refaz só a parte do LLM e reaproveita o Annif da última execução (não precisa coletar nem treinar)
+        anteriores = json.load(open("resultados/numeros.json"))
+        tabela, curva = anteriores["tabela"], anteriores["curva"]
+        tabela["LLM + TBCI"] = avaliar(llm, gabarito)
+    else:
+        import nltk
+        nltk.download("punkt_tab", quiet=True)  # usado pelo analisador de português do Annif
+        annif("load-vocab", "tbci", "dados/tbci.ttl")
+        treino = open("dados/annif_treino.jsonl", encoding="utf-8").readlines()
+
+        tabela = {"LLM + TBCI": avaliar(llm, gabarito)}
+        curva = {"tamanhos": tamanhos(len(treino))}
+        # os dois algoritmos treinam ao mesmo tempo, cada um em uma thread (o Annif guarda cada modelo numa pasta própria)
+        with ThreadPoolExecutor(len(ALGORITMOS)) as grupo:
+            resultados = grupo.map(lambda a: curva_do_algoritmo(a, treino, gabarito, curva["tamanhos"]), ALGORITMOS)
+            for algoritmo, (f1s, sugestoes) in zip(ALGORITMOS, resultados):
+                curva[algoritmo] = f1s
+                for quantos in (3, 5):
+                    tabela[f"Annif {algoritmo.upper()} (top {quantos})"] = avaliar(
+                        {k: v[:quantos] for k, v in sugestoes.items()}, gabarito)
 
     linhas = ["| Sistema | Precisão | Revocação | F1 | Termos por artigo |", "|---|---|---|---|---|"]
     for nome, m in tabela.items():
         linhas.append(f"| {nome} | {m['precisao']:.0%} | {m['revocacao']:.0%} | {m['f1']:.0%} | {m['termos']:.1f} |")
     texto = "\n".join(linhas)
-    print(f"\n{len(gabarito)} artigos de teste, {len(treino)} de treino\n\n{texto}")
+    print(f"\n{len(gabarito)} artigos de teste, {curva['tamanhos'][-1]} de treino\n\n{texto}")
 
     open("resultados/tabela.md", "w", encoding="utf-8").write(texto + "\n")
     json.dump({"tabela": tabela, "curva": curva}, open("resultados/numeros.json", "w"), indent=2)
