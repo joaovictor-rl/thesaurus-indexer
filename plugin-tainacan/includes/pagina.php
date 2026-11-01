@@ -4,15 +4,19 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// aparece no menu lateral do Tainacan, no grupo "Outros", que é onde o Tainacan recomenda pôr páginas de extensões
 add_action('admin_menu', function () {
-    add_management_page('Indexador TBCI', 'Indexador TBCI', 'edit_posts', 'itbci', 'itbci_tela');
-});
+    $icone = '<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="1em" height="1em" viewBox="0 0 24 24">'
+        . '<path d="M21.4 11.6l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"/></svg>';
+    $rotulo = '<span class="icon" aria-hidden="true">' . $icone . '</span><span class="menu-text">Indexador TBCI</span>';
+    add_submenu_page('tainacan_other_links', 'Indexador TBCI', $rotulo, 'edit_posts', 'itbci', 'itbci_tela');
+}, 20);
 
 add_action('admin_post_itbci_aplicar', 'itbci_aplicar');
 
 function itbci_url($parametros = [])
 {
-    return add_query_arg($parametros, admin_url('tools.php?page=itbci'));
+    return add_query_arg($parametros, admin_url('admin.php?page=itbci'));
 }
 
 function itbci_tela()

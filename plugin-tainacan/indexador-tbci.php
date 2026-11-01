@@ -2,10 +2,12 @@
 /**
  * Plugin Name: Indexador TBCI para Tainacan
  * Description: Sugere descritores do Tesauro Brasileiro de Ciência da Informação (TBCI) para os itens do Tainacan, a partir do título e da descrição, usando IA.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Author: João Victor R. Lisboa
  * Author URI: https://github.com/joaovictor-rl
+ * Requires at least: 6.5
  * Requires PHP: 7.4
+ * Requires Plugins: tainacan
  * License: GPLv3
  */
 
