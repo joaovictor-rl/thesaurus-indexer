@@ -1,12 +1,16 @@
 import json
 import random
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib.pyplot as plt
 import nltk
 
 ALGORITMOS = ["tfidf", "mllm"]
-REPETICOES = 3  # cada tamanho de treino é sorteado 3 vezes e a curva usa a média
+# com pouco treino o resultado varia muito conforme os artigos sorteados, então esses tamanhos
+# são sorteados 3 vezes e a curva usa a média; com muito treino uma rodada basta
+REPETICOES = 3
+LIMITE_REPETIR = 200
 
 
 def ler(caminho):
@@ -37,15 +41,30 @@ def avaliar(sugestoes, gabarito):
 
 def treinar_e_indexar(algoritmo, treino):
     # o Annif sempre devolve os 5 termos de maior nota; depois avaliamos com os 3 e com os 5 primeiros
-    with open("dados/annif_treino_amostra.jsonl", "w", encoding="utf-8") as f:
+    amostra = f"dados/treino_{algoritmo}.jsonl"
+    with open(amostra, "w", encoding="utf-8") as f:
         f.writelines(treino)
-    annif("train", algoritmo, "dados/annif_treino_amostra.jsonl")
-    annif("index", algoritmo, "dados/annif_teste.jsonl", "--suffix", ".resultado", "--limit", "5", "--force")
-    return {d["document_id"]: [r["label"] for r in d["results"]] for d in ler("dados/annif_teste.resultado.jsonl")}
+    annif("train", algoritmo, amostra)
+    annif("index", algoritmo, "dados/annif_teste.jsonl", "--suffix", f".{algoritmo}", "--limit", "5", "--force")
+    return {d["document_id"]: [r["label"] for r in d["results"]] for d in ler(f"dados/annif_teste.{algoritmo}.jsonl")}
+
+
+def curva_do_algoritmo(algoritmo, treino, gabarito, eixo_x):
+    f1_por_tamanho = []
+    for n in eixo_x:
+        sorteios = REPETICOES if n <= LIMITE_REPETIR else 1
+        f1s = []
+        for semente in range(sorteios):
+            sugestoes = treinar_e_indexar(algoritmo, random.Random(semente).sample(treino, n))
+            f1s.append(avaliar({k: v[:3] for k, v in sugestoes.items()}, gabarito)["f1"])
+        f1_por_tamanho.append(sum(f1s) / len(f1s))
+        print(f"Annif {algoritmo} com {n} artigos de treino: F1 {f1_por_tamanho[-1]:.0%}")
+    # a última rodada usou o treino inteiro: é ela que vai para a tabela
+    return f1_por_tamanho, sugestoes
 
 
 def tamanhos(total):
-    lista, n = [], 25
+    lista, n = [], 50
     while n < total:
         lista.append(n)
         n *= 2
@@ -64,12 +83,6 @@ def desenhar(curva, f1_llm):
         plt.annotate(f"{y[-1]:.0%}", (x[-1], y[-1]), textcoords="offset points", xytext=(8, -4), fontsize=9)
 
     melhor = max(curva[a][-1] for a in ALGORITMOS)
-    if melhor < f1_llm:
-        x = curva["tamanhos"][-1]
-        plt.annotate("", xy=(x, f1_llm), xytext=(x, melhor), arrowprops={"arrowstyle": "<->", "color": "gray"})
-        plt.text(x * 0.93, (melhor + f1_llm) / 2, f"faltam\n{(f1_llm - melhor) * 100:.0f} pontos",
-                 ha="right", va="center", fontsize=9, color="gray")
-
     plt.xscale("log")
     plt.minorticks_off()
     plt.xticks(curva["tamanhos"], [str(n) for n in curva["tamanhos"]])
@@ -96,21 +109,14 @@ if __name__ == "__main__":
 
     tabela = {"LLM + TBCI": avaliar(llm, gabarito)}
     curva = {"tamanhos": tamanhos(len(treino))}
-    for algoritmo in ALGORITMOS:
-        curva[algoritmo] = []
-        for n in curva["tamanhos"]:
-            # com o treino inteiro o sorteio não muda nada, então basta uma rodada
-            sorteios = 1 if n == len(treino) else REPETICOES
-            f1s = []
-            for semente in range(sorteios):
-                sugestoes = treinar_e_indexar(algoritmo, random.Random(semente).sample(treino, n))
-                f1s.append(avaliar({k: v[:3] for k, v in sugestoes.items()}, gabarito)["f1"])
-            curva[algoritmo].append(sum(f1s) / len(f1s))
-            print(f"Annif {algoritmo} com {n} artigos de treino: F1 {curva[algoritmo][-1]:.0%}")
-        # a última rodada usou o treino inteiro: é ela que vai para a tabela
-        for quantos in (3, 5):
-            tabela[f"Annif {algoritmo.upper()} (top {quantos})"] = avaliar(
-                {k: v[:quantos] for k, v in sugestoes.items()}, gabarito)
+    # os dois algoritmos treinam ao mesmo tempo, cada um em uma thread (o Annif guarda cada modelo numa pasta própria)
+    with ThreadPoolExecutor(len(ALGORITMOS)) as grupo:
+        resultados = grupo.map(lambda a: curva_do_algoritmo(a, treino, gabarito, curva["tamanhos"]), ALGORITMOS)
+        for algoritmo, (f1s, sugestoes) in zip(ALGORITMOS, resultados):
+            curva[algoritmo] = f1s
+            for quantos in (3, 5):
+                tabela[f"Annif {algoritmo.upper()} (top {quantos})"] = avaliar(
+                    {k: v[:quantos] for k, v in sugestoes.items()}, gabarito)
 
     linhas = ["| Sistema | Precisão | Revocação | F1 | Termos por artigo |", "|---|---|---|---|---|"]
     for nome, m in tabela.items():
