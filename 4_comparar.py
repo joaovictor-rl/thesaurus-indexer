@@ -1,0 +1,123 @@
+import json
+import random
+import subprocess
+
+import matplotlib.pyplot as plt
+import nltk
+
+ALGORITMOS = ["tfidf", "mllm"]
+REPETICOES = 3  # cada tamanho de treino é sorteado 3 vezes e a curva usa a média
+
+
+def ler(caminho):
+    return [json.loads(l) for l in open(caminho, encoding="utf-8")]
+
+
+def annif(*argumentos):
+    subprocess.run(["annif", *argumentos, "--projects", "annif.cfg"], check=True, capture_output=True)
+
+
+def medidas(sugeridos, certos):
+    acertos = len(set(sugeridos) & set(certos))
+    precisao = acertos / len(sugeridos) if sugeridos else 0
+    revocacao = acertos / len(certos)
+    f1 = 2 * precisao * revocacao / (precisao + revocacao) if acertos else 0
+    return precisao, revocacao, f1
+
+
+def avaliar(sugestoes, gabarito):
+    # média por artigo: cada artigo pesa igual, tenha ele 2 ou 6 descritores certos
+    linhas = [medidas(sugestoes.get(a["id"], []), a["descritores"]) for a in gabarito]
+    termos = sum(len(sugestoes.get(a["id"], [])) for a in gabarito)
+    return {"precisao": sum(l[0] for l in linhas) / len(linhas),
+            "revocacao": sum(l[1] for l in linhas) / len(linhas),
+            "f1": sum(l[2] for l in linhas) / len(linhas),
+            "termos": termos / len(linhas)}
+
+
+def treinar_e_indexar(algoritmo, treino):
+    # o Annif sempre devolve os 5 termos de maior nota; depois avaliamos com os 3 e com os 5 primeiros
+    with open("dados/annif_treino_amostra.jsonl", "w", encoding="utf-8") as f:
+        f.writelines(treino)
+    annif("train", algoritmo, "dados/annif_treino_amostra.jsonl")
+    annif("index", algoritmo, "dados/annif_teste.jsonl", "--suffix", ".resultado", "--limit", "5", "--force")
+    return {d["document_id"]: [r["label"] for r in d["results"]] for d in ler("dados/annif_teste.resultado.jsonl")}
+
+
+def tamanhos(total):
+    lista, n = [], 25
+    while n < total:
+        lista.append(n)
+        n *= 2
+    return lista + [total]
+
+
+def desenhar(curva, f1_llm):
+    plt.figure(figsize=(9, 5.5))
+    plt.axhline(f1_llm, color="#c0392b", linewidth=2, linestyle="--")
+    plt.text(curva["tamanhos"][0], f1_llm + 0.015,
+             f"LLM + TBCI: {f1_llm:.0%} (não treina, por isso a linha é reta)", color="#c0392b")
+
+    for algoritmo in ALGORITMOS:
+        x, y = curva["tamanhos"], curva[algoritmo]
+        plt.plot(x, y, marker="o", linewidth=2, label=f"Annif {algoritmo.upper()} (top 3)")
+        plt.annotate(f"{y[-1]:.0%}", (x[-1], y[-1]), textcoords="offset points", xytext=(8, -4), fontsize=9)
+
+    melhor = max(curva[a][-1] for a in ALGORITMOS)
+    if melhor < f1_llm:
+        x = curva["tamanhos"][-1]
+        plt.annotate("", xy=(x, f1_llm), xytext=(x, melhor), arrowprops={"arrowstyle": "<->", "color": "gray"})
+        plt.text(x * 0.93, (melhor + f1_llm) / 2, f"faltam\n{(f1_llm - melhor) * 100:.0f} pontos",
+                 ha="right", va="center", fontsize=9, color="gray")
+
+    plt.xscale("log")
+    plt.minorticks_off()
+    plt.xticks(curva["tamanhos"], [str(n) for n in curva["tamanhos"]])
+    plt.ylim(0, min(1, max(f1_llm, melhor) + 0.12))
+    plt.gca().yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    plt.xlabel("Artigos de treino do Annif (escala logarítmica)")
+    plt.ylabel("F1 nos artigos de teste")
+    plt.title("Quanto treino o Annif precisa para alcançar o LLM?")
+    plt.grid(alpha=0.3)
+    plt.legend(loc="lower right")
+    plt.tight_layout()
+    plt.savefig("resultados/curva.png", dpi=150)
+
+
+if __name__ == "__main__":
+    nltk.download("punkt_tab", quiet=True)  # usado pelo analisador de português do Annif
+    annif("load-vocab", "tbci", "dados/tbci.ttl")
+
+    gabarito = ler("resultados/teste.jsonl")
+    treino = open("dados/annif_treino.jsonl", encoding="utf-8").readlines()
+    llm = {r["id"]: r["descritores"] for r in ler("resultados/llm.jsonl")}
+    if len(llm) < len(gabarito):
+        print(f"Aviso: o LLM indexou só {len(llm)} de {len(gabarito)} artigos; os que faltam contam como erro.")
+
+    tabela = {"LLM + TBCI": avaliar(llm, gabarito)}
+    curva = {"tamanhos": tamanhos(len(treino))}
+    for algoritmo in ALGORITMOS:
+        curva[algoritmo] = []
+        for n in curva["tamanhos"]:
+            # com o treino inteiro o sorteio não muda nada, então basta uma rodada
+            sorteios = 1 if n == len(treino) else REPETICOES
+            f1s = []
+            for semente in range(sorteios):
+                sugestoes = treinar_e_indexar(algoritmo, random.Random(semente).sample(treino, n))
+                f1s.append(avaliar({k: v[:3] for k, v in sugestoes.items()}, gabarito)["f1"])
+            curva[algoritmo].append(sum(f1s) / len(f1s))
+            print(f"Annif {algoritmo} com {n} artigos de treino: F1 {curva[algoritmo][-1]:.0%}")
+        # a última rodada usou o treino inteiro: é ela que vai para a tabela
+        for quantos in (3, 5):
+            tabela[f"Annif {algoritmo.upper()} (top {quantos})"] = avaliar(
+                {k: v[:quantos] for k, v in sugestoes.items()}, gabarito)
+
+    linhas = ["| Sistema | Precisão | Revocação | F1 | Termos por artigo |", "|---|---|---|---|---|"]
+    for nome, m in tabela.items():
+        linhas.append(f"| {nome} | {m['precisao']:.0%} | {m['revocacao']:.0%} | {m['f1']:.0%} | {m['termos']:.1f} |")
+    texto = "\n".join(linhas)
+    print(f"\n{len(gabarito)} artigos de teste, {len(treino)} de treino\n\n{texto}")
+
+    open("resultados/tabela.md", "w", encoding="utf-8").write(texto + "\n")
+    json.dump({"tabela": tabela, "curva": curva}, open("resultados/numeros.json", "w"), indent=2)
+    desenhar(curva, tabela["LLM + TBCI"]["f1"])
