@@ -71,15 +71,31 @@ def tamanhos(total):
     return lista + [total]
 
 
-def desenhar(curva, f1_llm):
+# o README principal é em inglês e o notebook em português, então o gráfico sai nas duas línguas
+TEXTOS = {
+    "en": {"arquivo": "resultados/curva.png",
+           "llm": "LLM + TBCI: {:.0%} (no training, so the line is flat)",
+           "x": "Annif training articles (log scale)",
+           "y": "F1 on the test articles",
+           "titulo": "How much training does Annif need to match the LLM?"},
+    "pt": {"arquivo": "resultados/curva-pt.png",
+           "llm": "LLM + TBCI: {:.0%} (não treina, por isso a linha é reta)",
+           "x": "Artigos de treino do Annif (escala logarítmica)",
+           "y": "F1 nos artigos de teste",
+           "titulo": "Quanto treino o Annif precisa para alcançar o LLM?"},
+}
+
+
+def desenhar(curva, f1_llm, idioma):
+    t = TEXTOS[idioma]
     plt.figure(figsize=(9, 5.5))
     plt.axhline(f1_llm, color="#c0392b", linewidth=2, linestyle="--")
-    plt.text(curva["tamanhos"][0], f1_llm + 0.015,
-             f"LLM + TBCI: {f1_llm:.0%} (não treina, por isso a linha é reta)", color="#c0392b")
+    plt.text(curva["tamanhos"][0], f1_llm + 0.015, t["llm"].format(f1_llm), color="#c0392b")
 
     for algoritmo in ALGORITMOS:
         x, y = curva["tamanhos"], curva[algoritmo]
-        plt.plot(x, y, marker="o", linewidth=2, label=f"Annif {algoritmo.upper()} (top 3)")
+        nome = "TF-IDF" if algoritmo == "tfidf" else "MLLM"
+        plt.plot(x, y, marker="o", linewidth=2, label=f"Annif {nome} (top 3)")
         plt.annotate(f"{y[-1]:.0%}", (x[-1], y[-1]), textcoords="offset points", xytext=(8, -4), fontsize=9)
 
     melhor = max(curva[a][-1] for a in ALGORITMOS)
@@ -88,13 +104,14 @@ def desenhar(curva, f1_llm):
     plt.xticks(curva["tamanhos"], [str(n) for n in curva["tamanhos"]])
     plt.ylim(0, min(1, max(f1_llm, melhor) + 0.12))
     plt.gca().yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    plt.xlabel("Artigos de treino do Annif (escala logarítmica)")
-    plt.ylabel("F1 nos artigos de teste")
-    plt.title("Quanto treino o Annif precisa para alcançar o LLM?")
+    plt.xlabel(t["x"])
+    plt.ylabel(t["y"])
+    plt.title(t["titulo"])
     plt.grid(alpha=0.3)
     plt.legend(loc="lower right")
     plt.tight_layout()
-    plt.savefig("resultados/curva.png", dpi=150)
+    plt.savefig(t["arquivo"], dpi=150)
+    plt.close()
 
 
 if __name__ == "__main__":
@@ -134,4 +151,5 @@ if __name__ == "__main__":
 
     open("resultados/tabela.md", "w", encoding="utf-8").write(texto + "\n")
     json.dump({"tabela": tabela, "curva": curva}, open("resultados/numeros.json", "w"), indent=2)
-    desenhar(curva, tabela["LLM + TBCI"]["f1"])
+    for idioma in TEXTOS:
+        desenhar(curva, tabela["LLM + TBCI"]["f1"], idioma)
