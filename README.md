@@ -1,10 +1,10 @@
-# Indexador TBCI
+# TBCI Indexer
 
 **English** · [Português](README.pt-BR.md)
 
 Suggests descriptors from the **Brazilian Thesaurus of Information Science (TBCI)** for documents using an LLM, and brings this to **Tainacan**, the digital collections platform for WordPress, as a plugin. The repository also includes an evaluation that compares the indexer with **Annif**, the automated indexing tool from the National Library of Finland.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/joaovictor-rl/indexador-tbci/blob/main/comparacao.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/joaovictor-rl/tbci-indexer/blob/main/comparacao.ipynb)
 
 ## The problem
 
@@ -44,7 +44,7 @@ The conclusion is that the LLM with the TBCI is the better option for small coll
 
 ## Tainacan plugin
 
-The plugin lives in the [`plugin-tainacan`](plugin-tainacan) folder. To install it, download the `.zip` from the [Releases](https://github.com/joaovictor-rl/indexador-tbci/releases) page and upload it in **Plugins → Add New → Upload Plugin**. Then add a free [Groq](https://console.groq.com/keys) API key in **Settings → TBCI Indexer** and open **Tainacan → Other → TBCI Indexer**.
+The plugin lives in the [`plugin-tainacan`](plugin-tainacan) folder. To install it, download the `.zip` from the [Releases](https://github.com/joaovictor-rl/tbci-indexer/releases) page and upload it in **Plugins → Add New → Upload Plugin**. Then add a free [Groq](https://console.groq.com/keys) API key in **Settings → TBCI Indexer** and open **Tainacan → Other → TBCI Indexer**.
 
 On the plugin page, you choose a collection, click **Suggest terms** on an item, uncheck what you do not want and apply. The terms go to the "Assuntos (TBCI)" taxonomy, which the plugin creates together with the collection metadatum. Nothing is saved without confirmation. The plugin accepts any OpenAI-compatible API, including a local model such as Ollama. The interface is available in English and Brazilian Portuguese.
 
