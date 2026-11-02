@@ -1,4 +1,4 @@
-=== Indexador TBCI para Tainacan ===
+=== TBCI Indexer for Tainacan ===
 Contributors: CONTA-WORDPRESS-ORG
 Tags: tainacan, indexing, thesaurus, artificial intelligence, museums
 Requires at least: 6.5
@@ -19,7 +19,7 @@ The terms go to the "Assuntos (TBCI)" taxonomy, which the plugin creates togethe
 
 The TBCI is a Brazilian Portuguese thesaurus, so the plugin is meant for collections described in Portuguese. The interface is available in English and Brazilian Portuguese.
 
-In an evaluation with 100 Information Science articles, the indexer reached an F1 score of 47%, against 35% for Annif trained with 1,542 articles. Details at https://github.com/joaovictor-rl/indexador-tbci
+In an evaluation with 100 Information Science articles, the indexer reached an F1 score of 47%, against 35% for Annif trained with 1,542 articles. Details at https://github.com/joaovictor-rl/tbci-indexer
 
 == External services ==
 
