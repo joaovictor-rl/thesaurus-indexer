@@ -34,7 +34,7 @@ Os dois sistemas indexaram os mesmos 100 artigos de revistas de Ciência da Info
 
 A **precisão** mede quantas sugestões estão certas; a **revocação**, quantos termos do gabarito foram encontrados; o **F1** junta as duas. O notebook explica as medidas com um exemplo.
 
-![Curva de aprendizado do Annif comparada ao LLM](resultados/curva.png)
+![Curva de aprendizado do Annif comparada ao LLM](resultados/curva-pt.png)
 
 O gráfico mostra o Annif treinado com quantidades crescentes de artigos. A linha do LLM é reta porque ele não aprende com o acervo. O TF-IDF melhora conforme recebe mais exemplos, mas com todos os 1.542 artigos ainda fica abaixo do LLM; o MLLM quase não muda, porque procura no texto os termos do tesauro escritos quase igual, e os autores raramente escrevem assim.
 
