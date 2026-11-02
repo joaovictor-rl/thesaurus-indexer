@@ -1,10 +1,10 @@
-# Indexador TBCI
+# TBCI Indexer
 
 [English](README.md) · **Português**
 
 Sugere descritores do **Tesauro Brasileiro de Ciência da Informação (TBCI)** para documentos, usando um LLM, e leva isso para o **Tainacan** como plugin. O repositório também traz uma avaliação que compara o indexador com o **Annif**, ferramenta de indexação automática da Biblioteca Nacional da Finlândia.
 
-[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/joaovictor-rl/indexador-tbci/blob/main/comparacao.ipynb)
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/joaovictor-rl/tbci-indexer/blob/main/comparacao.ipynb)
 
 ## O problema
 
@@ -44,7 +44,7 @@ A conclusão é que o LLM com TBCI é a opção mais indicada para acervos peque
 
 ## Plugin para o Tainacan
 
-O plugin fica na pasta [`plugin-tainacan`](plugin-tainacan). Para instalar, baixe o `.zip` na página de [Releases](https://github.com/joaovictor-rl/indexador-tbci/releases) e envie em **Plugins → Adicionar novo → Enviar plugin**. Depois, cadastre uma chave gratuita do [Groq](https://console.groq.com/keys) em **Configurações → Indexador TBCI** e abra **Tainacan → Outros → Indexador TBCI**.
+O plugin fica na pasta [`plugin-tainacan`](plugin-tainacan). Para instalar, baixe o `.zip` na página de [Releases](https://github.com/joaovictor-rl/tbci-indexer/releases) e envie em **Plugins → Adicionar novo → Enviar plugin**. Depois, cadastre uma chave gratuita do [Groq](https://console.groq.com/keys) em **Configurações → Indexador TBCI** e abra **Tainacan → Outros → Indexador TBCI**.
 
 Na tela do plugin, você escolhe uma coleção, clica em **Sugerir termos** num item, desmarca o que não quiser e aplica. Os termos vão para a taxonomia "Assuntos (TBCI)", que o plugin cria junto com o metadado da coleção. Nada é gravado sem confirmação. O plugin aceita qualquer API no formato da OpenAI, inclusive um modelo local como o Ollama. A tela está em português e em inglês.
 
