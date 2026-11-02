@@ -16,12 +16,17 @@ const ITBCI_TAXONOMIA = 'Assuntos (TBCI)';
 function itbci_salvar($entidade, $repositorio)
 {
     if (!$entidade->validate()) {
-        wp_die(esc_html('O Tainacan recusou: ' . wp_json_encode($entidade->get_errors())));
+        wp_die(esc_html(sprintf(
+            /* translators: %s: validation errors returned by Tainacan */
+            __('Tainacan rejected the change: %s', 'indexador-tbci-para-tainacan'),
+            wp_json_encode($entidade->get_errors())
+        )));
     }
     return $repositorio->insert($entidade);
 }
 
-// todas as coleções usam a mesma taxonomia "Assuntos (TBCI)", criada na primeira vez que alguém aplica termos
+// todas as coleções usam a mesma taxonomia "Assuntos (TBCI)", criada na primeira vez que alguém aplica termos;
+// o nome não é traduzido porque é por ele que a taxonomia é encontrada depois
 function itbci_taxonomia()
 {
     $repositorio = \Tainacan\Repositories\Taxonomies::get_instance();

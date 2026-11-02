@@ -1,0 +1,129 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Indexador TBCI para Tainacan 0.3.0\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: indexador-tbci-para-tainacan\n"
+
+msgid "TBCI Indexer"
+msgstr "Indexador TBCI"
+
+msgid "TBCI Indexer settings"
+msgstr "Indexador TBCI — configurações"
+
+msgid ""
+"Any OpenAI-compatible API works. The default is Groq, which has a free plan."
+" Create a key at:"
+msgstr ""
+"Qualquer API compatível com a da OpenAI funciona. O padrão é o Groq, que tem"
+" plano gratuito. Crie a chave em:"
+
+msgid "The title and description of each item you index are sent to this API."
+msgstr ""
+"O título e a descrição de cada item que você indexar são enviados para essa "
+"API."
+
+msgid "API URL"
+msgstr "Endereço da API"
+
+msgid "API key"
+msgstr "Chave da API"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Save settings"
+msgstr "Salvar configurações"
+
+msgid "Add your API key in Settings → TBCI Indexer."
+msgstr "Cadastre a chave da API em Configurações → Indexador TBCI."
+
+msgid "The API returned an error: %s"
+msgstr "A API respondeu com erro: %s"
+
+msgid "no details"
+msgstr "sem detalhes"
+
+msgid "The AI did not answer in the expected format."
+msgstr "A IA não respondeu no formato esperado."
+
+msgid ""
+"Suggests descriptors from the Brazilian Thesaurus of Information Science "
+"(TBCI) based on the title and description of each item."
+msgstr ""
+"Sugere descritores do Tesauro Brasileiro de Ciência da Informação a partir "
+"do título e da descrição de cada item."
+
+msgid "No Tainacan collection found. Is Tainacan active?"
+msgstr "Nenhuma coleção do Tainacan encontrada. O Tainacan está ativo?"
+
+msgid "Collection:"
+msgstr "Coleção:"
+
+msgid "Show items"
+msgstr "Ver itens"
+
+msgid "This collection has no items."
+msgstr "Esta coleção não tem itens."
+
+msgid "Item"
+msgstr "Item"
+
+msgid "Current terms"
+msgstr "Termos atuais"
+
+msgid "(no title)"
+msgstr "(sem título)"
+
+msgid "Suggest terms"
+msgstr "Sugerir termos"
+
+msgid "Item not found in this collection."
+msgstr "Item não encontrado nesta coleção."
+
+msgid "This item has no description; the suggestion will use only the title."
+msgstr "Este item não tem descrição; a sugestão usará só o título."
+
+msgid "Suggested TBCI descriptors"
+msgstr "Descritores do TBCI sugeridos"
+
+msgid "No concept was found in the thesaurus."
+msgstr "Nenhum conceito encontrado no tesauro."
+
+msgid "Concepts not found in the thesaurus"
+msgstr "Conceitos sem par no tesauro"
+
+msgid ""
+"The checked terms go to the collection metadatum %s, which is created if it "
+"does not exist yet."
+msgstr ""
+"Os termos marcados vão para o metadado %s da coleção, que é criado se ainda "
+"não existir."
+
+msgid "Apply checked terms"
+msgstr "Aplicar termos marcados"
+
+msgid "Back to items"
+msgstr "Voltar para os itens"
+
+msgid "You are not allowed to edit this item."
+msgstr "Você não tem permissão para editar este item."
+
+msgid "Tainacan rejected the change: %s"
+msgstr "O Tainacan recusou a alteração: %s"
+
+msgid ""
+"Suggests descriptors from the Brazilian Thesaurus of Information Science "
+"(TBCI) for Tainacan items, based on their title and description, using AI."
+msgstr ""
+"Sugere descritores do Tesauro Brasileiro de Ciência da Informação (TBCI) "
+"para os itens do Tainacan, a partir do título e da descrição, usando IA."
+
+msgid "%d term applied to the item."
+msgid_plural "%d terms applied to the item."
+msgstr[0] "%d termo aplicado ao item."
+msgstr[1] "%d termos aplicados ao item."
