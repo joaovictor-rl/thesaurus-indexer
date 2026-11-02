@@ -1,0 +1,117 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Indexador TBCI para Tainacan 0.3.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: indexador-tbci-para-tainacan\n"
+
+msgid "TBCI Indexer"
+msgstr ""
+
+msgid "TBCI Indexer settings"
+msgstr ""
+
+msgid ""
+"Any OpenAI-compatible API works. The default is Groq, which has a free plan."
+" Create a key at:"
+msgstr ""
+
+msgid "The title and description of each item you index are sent to this API."
+msgstr ""
+
+msgid "API URL"
+msgstr ""
+
+msgid "API key"
+msgstr ""
+
+msgid "Model"
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Add your API key in Settings → TBCI Indexer."
+msgstr ""
+
+msgid "The API returned an error: %s"
+msgstr ""
+
+msgid "no details"
+msgstr ""
+
+msgid "The AI did not answer in the expected format."
+msgstr ""
+
+msgid ""
+"Suggests descriptors from the Brazilian Thesaurus of Information Science "
+"(TBCI) based on the title and description of each item."
+msgstr ""
+
+msgid "No Tainacan collection found. Is Tainacan active?"
+msgstr ""
+
+msgid "Collection:"
+msgstr ""
+
+msgid "Show items"
+msgstr ""
+
+msgid "This collection has no items."
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "Current terms"
+msgstr ""
+
+msgid "(no title)"
+msgstr ""
+
+msgid "Suggest terms"
+msgstr ""
+
+msgid "Item not found in this collection."
+msgstr ""
+
+msgid "This item has no description; the suggestion will use only the title."
+msgstr ""
+
+msgid "Suggested TBCI descriptors"
+msgstr ""
+
+msgid "No concept was found in the thesaurus."
+msgstr ""
+
+msgid "Concepts not found in the thesaurus"
+msgstr ""
+
+msgid ""
+"The checked terms go to the collection metadatum %s, which is created if it "
+"does not exist yet."
+msgstr ""
+
+msgid "Apply checked terms"
+msgstr ""
+
+msgid "Back to items"
+msgstr ""
+
+msgid "You are not allowed to edit this item."
+msgstr ""
+
+msgid "Tainacan rejected the change: %s"
+msgstr ""
+
+msgid ""
+"Suggests descriptors from the Brazilian Thesaurus of Information Science "
+"(TBCI) for Tainacan items, based on their title and description, using AI."
+msgstr ""
+
+msgid "%d term applied to the item."
+msgid_plural "%d terms applied to the item."
+msgstr[0] ""
+msgstr[1] ""

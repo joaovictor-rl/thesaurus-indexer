@@ -1,59 +1,83 @@
 === Indexador TBCI para Tainacan ===
-Tags: tainacan, indexação, tesauro, inteligência artificial, museus
+Contributors: CONTA-WORDPRESS-ORG
+Tags: tainacan, indexing, thesaurus, artificial intelligence, museums
 Requires at least: 6.5
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: tainacan
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Sugere descritores do Tesauro Brasileiro de Ciência da Informação (TBCI) para os itens do Tainacan, usando IA.
+Suggests descriptors from the Brazilian Thesaurus of Information Science (TBCI) for Tainacan items, using AI.
 
 == Description ==
 
-O plugin lê o título e a descrição de um item do Tainacan, pede a uma IA os conceitos principais do documento e traduz esses conceitos para descritores autorizados do TBCI, inclusive pelas remissivas (USE). O profissional vê as sugestões, desmarca o que não quiser e aplica os termos ao item: nada é gravado sem a confirmação de quem está indexando.
+The plugin reads the title and description of a Tainacan item, asks an AI model for the main concepts of the document and translates those concepts into authorized descriptors of the TBCI, including through its "use" references. The cataloguer sees the suggestions, unchecks what they do not want and applies the terms to the item: nothing is saved without the confirmation of the person indexing.
 
-Os termos vão para a taxonomia "Assuntos (TBCI)", criada automaticamente junto com o metadado da coleção. O plugin funciona com qualquer API no formato da OpenAI; o padrão é o Groq, que tem plano gratuito.
+The terms go to the "Assuntos (TBCI)" taxonomy, which the plugin creates together with the collection metadatum. The plugin works with any OpenAI-compatible API; the default is Groq, which has a free plan.
 
-Numa avaliação com 100 artigos de Ciência da Informação, o indexador teve F1 de 47%, contra 35% do Annif treinado com 1.542 artigos. Detalhes em https://github.com/joaovictor-rl/indexador-tbci
+The TBCI is a Brazilian Portuguese thesaurus, so the plugin is meant for collections described in Portuguese. The interface is available in English and Brazilian Portuguese.
+
+In an evaluation with 100 Information Science articles, the indexer reached an F1 score of 47%, against 35% for Annif trained with 1,542 articles. Details at https://github.com/joaovictor-rl/indexador-tbci
+
+== External services ==
+
+This plugin connects to an external AI API to identify the main concepts of an item. By default it uses Groq (https://groq.com), and the address can be changed to any other OpenAI-compatible API in Settings > TBCI Indexer.
+
+What is sent: the title and the description of the item, and the API key you configured.
+
+When it is sent: only when a user clicks "Suggest terms" on an item. Nothing is sent automatically or in the background.
+
+Groq terms of use: https://groq.com/terms-of-use
+Groq privacy policy: https://groq.com/privacy
+
+If you use another provider, its own terms and privacy policy apply. To keep all data on your own server, point the plugin to a local OpenAI-compatible model, such as Ollama.
 
 == Installation ==
 
-1. Instale e ative o Tainacan.
-2. Envie a pasta do plugin para wp-content/plugins (ou use Plugins > Adicionar novo > Enviar plugin com o arquivo .zip) e ative.
-3. Crie uma chave gratuita em https://console.groq.com/keys e cole em Configurações > Indexador TBCI.
-4. Abra Tainacan > Outros > Indexador TBCI, escolha uma coleção e clique em "Sugerir termos" num item.
+1. Install and activate Tainacan.
+2. Install this plugin from Plugins > Add New, or upload the .zip file in Plugins > Add New > Upload Plugin, and activate it.
+3. Create a free API key at https://console.groq.com/keys and paste it in Settings > TBCI Indexer.
+4. Open Tainacan > Other > TBCI Indexer, choose a collection and click "Suggest terms" on an item.
 
 == Frequently Asked Questions ==
 
-= Os dados do acervo saem do meu servidor? =
+= Does the collection data leave my server? =
 
-Sim: o título e a descrição do item são enviados para a API de IA configurada. Para não enviar nada para fora, use um modelo local compatível com a API da OpenAI (por exemplo, o Ollama) e troque o endereço nas configurações.
+Yes: the title and description of the item are sent to the configured AI API when you ask for suggestions. See "External services" above. To keep everything on your server, use a local OpenAI-compatible model.
 
-= Por que alguns conceitos aparecem como "sem par no tesauro"? =
+= Why do some concepts appear as "not found in the thesaurus"? =
 
-São conceitos que a IA identificou, mas que não existem no TBCI nem como remissiva. Eles são mostrados para o profissional avaliar, mas não podem ser aplicados.
+They are concepts the AI identified that do not exist in the TBCI, not even as a "use" reference. They are shown so the cataloguer can evaluate them, but they cannot be applied.
+
+= What happens when I uninstall the plugin? =
+
+The settings and the API key are deleted. The "Assuntos (TBCI)" taxonomy and the terms already applied to items are kept, because they are part of the collection.
 
 == Changelog ==
 
+= 0.3.0 =
+* Interface in English with a Brazilian Portuguese translation.
+* Settings are deleted when the plugin is uninstalled.
+
 = 0.2.0 =
-* Menu dentro do Tainacan.
-* Taxonomia e metadado criados automaticamente ao aplicar os termos.
+* Menu inside Tainacan.
+* Taxonomy and metadatum created automatically when terms are applied.
 
 = 0.1.0 =
-* Primeira versão.
+* First version.
 
-== Referências e inspirações ==
+== References and inspiration ==
 
-A divisão do trabalho do plugin segue as três etapas da indexação descritas por Kobashi (2008), análise do texto, seleção dos conceitos mais significativos e padronização dos termos com base no vocabulário controlado: a IA faz as duas primeiras, e o tesauro, a terceira. O vocabulário usado é o TBCI (Pinheiro; Ferrez, 2014). Borges e Martins (2023) já tinham usado o Annif com o TBCI para indexar um acervo no Tainacan, e Lapa e Correa (2026) avaliaram o Annif com o TBCI como apoio ao indexador humano. O Annif é usado como comparação na avaliação do projeto.
+The plugin follows the three indexing steps described by Kobashi (2008): analysing the text, selecting the most significant concepts and standardizing the terms with a controlled vocabulary. The AI does the first two steps and the thesaurus does the third. The vocabulary is the TBCI (Pinheiro; Ferrez, 2014). Borges and Martins (2023) had already used Annif with the TBCI to index a Tainacan collection, and Lapa and Correa (2026) evaluated Annif with the TBCI as a support tool for human indexers. Annif is used as the baseline in the project's evaluation.
 
 BORGES, Jean Carlos; MARTINS, Dalton Lopes. Framework genérico para geração automática de assuntos e indexação em repositório digital. Perspectivas em Ciência da Informação, v. 28, 2023.
 
-KOBASHI, Nair Yumiko. Vocabulário controlado: estrutura e utilização. Brasília: ENAP, 2008. Texto preparado para a pesquisa Mapeamento da Oferta de Capacitação nas Escolas de Governo (versão 2, 3 dez. 2008).
+KOBASHI, Nair Yumiko. Vocabulário controlado: estrutura e utilização. Brasília: ENAP, 2008. Text prepared for the research Mapeamento da Oferta de Capacitação nas Escolas de Governo (version 2, Dec. 3, 2008).
 
 LAPA, Remi Correia; CORREA, Renato Fernandes. Avaliação do sistema de indexação automática Annif em artigos de periódicos em Ciência da Informação. Encontros Bibli, v. 31, 2026.
 
 PINHEIRO, Lena Vania Ribeiro; FERREZ, Helena Dodd. Tesauro Brasileiro de Ciência da Informação. Rio de Janeiro: IBICT, 2014.
 
-Annif: ferramenta aberta de indexação automática da Biblioteca Nacional da Finlândia. Disponível em: https://annif.org.
+Annif: open source automated subject indexing tool by the National Library of Finland. Available at: https://annif.org.

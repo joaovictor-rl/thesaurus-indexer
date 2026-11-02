@@ -1,14 +1,17 @@
 <?php
 /**
  * Plugin Name: Indexador TBCI para Tainacan
- * Description: Sugere descritores do Tesauro Brasileiro de Ciência da Informação (TBCI) para os itens do Tainacan, a partir do título e da descrição, usando IA.
- * Version: 0.2.0
+ * Description: Suggests descriptors from the Brazilian Thesaurus of Information Science (TBCI) for Tainacan items, based on their title and description, using AI.
+ * Version: 0.3.0
  * Author: João Victor R. Lisboa
  * Author URI: https://github.com/joaovictor-rl
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: tainacan
  * License: GPLv3
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
+ * Text Domain: indexador-tbci-para-tainacan
+ * Domain Path: /languages
  */
 
 if (!defined('ABSPATH')) {
@@ -16,6 +19,12 @@ if (!defined('ABSPATH')) {
 }
 
 define('ITBCI_DIR', __DIR__);
+
+// os textos da tela estão em inglês no código; a tradução para português vai junto, em languages/,
+// para funcionar também em quem instala pelo GitHub (no WordPress.org ela também pode vir do translate.wordpress.org)
+add_action('init', function () {
+    load_plugin_textdomain('indexador-tbci-para-tainacan', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});
 
 require_once ITBCI_DIR . '/includes/tesauro.php';
 require_once ITBCI_DIR . '/includes/ia.php';
