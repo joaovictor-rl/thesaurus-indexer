@@ -5,3 +5,7 @@ dados/*
 data/
 __pycache__/
 .venv/
+# o TBCI não é distribuído com o projeto: cada pessoa gera o tbci.json
+# a partir do PDF oficial (python extrair_tbci.py TBCI.pdf)
+tbci.json
+*.pdf

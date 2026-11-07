@@ -1,4 +1,6 @@
 import json
+import os
+import sys
 import unicodedata
 
 PLURAIS = [("oes", "ao"), ("aes", "ao"), ("ais", "al"), ("eis", "el"),
@@ -6,6 +8,10 @@ PLURAIS = [("oes", "ao"), ("aes", "ao"), ("ais", "al"), ("eis", "el"),
 
 
 def carregar(caminho="tbci.json"):
+    # o tesauro não vem com o projeto; ver extrair_tbci.py
+    if not os.path.exists(caminho):
+        sys.exit(f"{caminho} não encontrado. Baixe o PDF do TBCI no site do Ibict "
+                 "e rode: python extrair_tbci.py TBCI.pdf")
     return json.load(open(caminho, encoding="utf-8"))
 
 

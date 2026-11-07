@@ -50,10 +50,13 @@ Na tela do plugin, você escolhe uma coleção, clica em **Sugerir termos** num 
 
 ## Rodar a avaliação
 
-O jeito mais simples é o botão **Abrir no Colab** acima. Guarde uma chave do Groq nos Secrets do Colab com o nome `IA_CHAVE` e rode as células em ordem. No Linux ou no Mac, também dá para rodar no próprio computador:
+O TBCI não vem com o projeto, porque os direitos são do Ibict. Para rodar, baixe o PDF do tesauro no site do Ibict: o `extrair_tbci.py` lê o PDF e gera, no seu computador, o `tbci.json` com os termos e as relações.
+
+O jeito mais simples é o botão **Abrir no Colab** acima. Guarde uma chave do Groq nos Secrets do Colab com o nome `IA_CHAVE`, rode as células em ordem e envie o PDF quando o notebook pedir. No Linux ou no Mac, também dá para rodar no próprio computador:
 
 ```bash
 pip install -r requirements.txt
+python extrair_tbci.py TBCI.pdf   # gera o tbci.json (precisa do pdftotext, do pacote poppler)
 python 1_coletar.py        # baixa os artigos das revistas
 python 2_preparar.py       # monta o gabarito e separa treino e teste
 IA_CHAVE=sua-chave python 3_indexar_llm.py   # o LLM indexa os artigos de teste
@@ -68,7 +71,7 @@ O Annif é feito para Linux; no Windows, use o Colab. Se o limite da API acabar 
 tesauro.py          carrega o TBCI e encontra o descritor de cada termo
 indexador.py        LLM identifica os conceitos, TBCI escolhe os descritores
 1_coletar.py … 4_comparar.py   as etapas da avaliação, em ordem
-extrair_tbci.py     gera o tbci.json a partir do PDF do tesauro
+extrair_tbci.py     gera o tbci.json a partir do PDF do tesauro (o tesauro não vem no repositório)
 comparacao.ipynb    a avaliação inteira no Colab
 resultados/         tabela, gráfico e saídas do LLM
 plugin-tainacan/    o plugin para WordPress
