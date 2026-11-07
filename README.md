@@ -50,10 +50,13 @@ On the plugin page, you choose a collection, click **Suggest terms** on an item,
 
 ## Running the evaluation
 
-The easiest way is the **Open in Colab** button above. Store a Groq key in the Colab Secrets as `IA_CHAVE` and run the cells in order. On Linux or macOS you can also run it locally:
+The TBCI is not included in this repository, because its rights belong to Ibict. To run the evaluation, download the thesaurus PDF from the Ibict website: `extrair_tbci.py` reads the PDF and builds `tbci.json`, with the terms and relations, on your own machine.
+
+The easiest way is the **Open in Colab** button above. Store a Groq key in the Colab Secrets as `IA_CHAVE`, run the cells in order and upload the PDF when the notebook asks for it. On Linux or macOS you can also run it locally:
 
 ```bash
 pip install -r requirements.txt
+python extrair_tbci.py TBCI.pdf   # builds tbci.json (needs pdftotext, from poppler)
 python 1_coletar.py        # downloads the journal articles
 python 2_preparar.py       # builds the gold standard and splits training and test
 IA_CHAVE=your-key python 3_indexar_llm.py   # the LLM indexes the test articles
@@ -70,7 +73,7 @@ The code and its comments are in Portuguese.
 tesauro.py          loads the TBCI and finds the descriptor for each term
 indexador.py        the LLM identifies the concepts, the TBCI picks the descriptors
 1_coletar.py … 4_comparar.py   the evaluation steps, in order
-extrair_tbci.py     builds tbci.json from the thesaurus PDF
+extrair_tbci.py     builds tbci.json from the thesaurus PDF (the thesaurus is not in the repo)
 comparacao.ipynb    the whole evaluation in Colab
 resultados/         table, chart and LLM outputs
 plugin-tainacan/    the WordPress plugin
