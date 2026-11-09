@@ -67,10 +67,33 @@ Annif is made for Linux; on Windows, use Colab. If the API limit runs out in the
 
 The code and its comments are in Portuguese.
 
+## Using another vocabulary
+
+The scripts also accept another thesaurus or term list, in two formats:
+
+- **CSV**, with the columns `termo, use, up, tg, te, tr` (term, use, used for, broader, narrower, related). Separate multiple values with `;`. A non-preferred term is a row with the `use` column filled in:
+
+  ```csv
+  termo,use,up,tg,te,tr
+  cadeiras,,cadeira de balanço,mobiliário,,
+  cadeira de balanço,cadeiras,,,,
+  mobiliário,,,,cadeiras,
+  ```
+
+- **SKOS** (`.ttl`, `.rdf`, `.xml`), the format many thesauri are published in. `prefLabel` becomes the descriptor and `altLabel` a non-preferred term. When there are several languages, the Portuguese labels are used.
+
+Point to the file with the `TESAURO` variable:
+
+```bash
+TESAURO=my_thesaurus.csv python indexador.py "title" "abstract"
+```
+
+In PowerShell: `$env:TESAURO="my_thesaurus.csv"`. The results above apply to the TBCI with Information Science articles. To evaluate another vocabulary, use documents from its own field.
+
 ## Structure
 
 ```
-tesauro.py          loads the TBCI and finds the descriptor for each term
+tesauro.py          loads the thesaurus (JSON, CSV or SKOS) and finds the descriptor for each term
 indexador.py        the LLM identifies the concepts, the TBCI picks the descriptors
 1_coletar.py … 4_comparar.py   the evaluation steps, in order
 extrair_tbci.py     builds tbci.json from the thesaurus PDF (the thesaurus is not in the repo)
