@@ -1,19 +1,19 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TBCI Indexer for Tainacan 0.3.0\n"
+"Project-Id-Version: Thesaurus Indexer for Tainacan 0.3.0\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Domain: tbci-indexer-for-tainacan\n"
+"X-Domain: thesaurus-indexer-for-tainacan\n"
 
-msgid "TBCI Indexer"
-msgstr "Indexador TBCI"
+msgid "Thesaurus Indexer"
+msgstr "Indexador por Tesauro"
 
-msgid "TBCI Indexer settings"
-msgstr "Indexador TBCI — configurações"
+msgid "Thesaurus Indexer settings"
+msgstr "Indexador por Tesauro — configurações"
 
 msgid ""
 "Any OpenAI-compatible API works. The default is Groq, which has a free plan."
@@ -39,8 +39,8 @@ msgstr "Modelo"
 msgid "Save settings"
 msgstr "Salvar configurações"
 
-msgid "Add your API key in Settings → TBCI Indexer."
-msgstr "Cadastre a chave da API em Configurações → Indexador TBCI."
+msgid "Add your API key in Settings → Thesaurus Indexer."
+msgstr "Cadastre a chave da API em Configurações → Indexador por Tesauro."
 
 msgid "The API returned an error: %s"
 msgstr "A API respondeu com erro: %s"
