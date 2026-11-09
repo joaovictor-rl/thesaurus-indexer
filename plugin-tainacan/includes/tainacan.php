@@ -18,7 +18,7 @@ function itbci_salvar($entidade, $repositorio)
     if (!$entidade->validate()) {
         wp_die(esc_html(sprintf(
             /* translators: %s: validation errors returned by Tainacan */
-            __('Tainacan rejected the change: %s', 'tbci-indexer-for-tainacan'),
+            __('Tainacan rejected the change: %s', 'thesaurus-indexer-for-tainacan'),
             wp_json_encode($entidade->get_errors())
         )));
     }
@@ -37,7 +37,7 @@ function itbci_taxonomia()
 
     $taxonomia = new \Tainacan\Entities\Taxonomy();
     $taxonomia->set_name(ITBCI_TAXONOMIA);
-    $taxonomia->set_description('Descritores do Tesauro Brasileiro de Ciência da Informação, aplicados pelo TBCI Indexer.');
+    $taxonomia->set_description('Descritores do Tesauro Brasileiro de Ciência da Informação, aplicados pelo Thesaurus Indexer.');
     $taxonomia->set_status('publish');
     $taxonomia->set_allow_insert('yes');
     return itbci_salvar($taxonomia, $repositorio);

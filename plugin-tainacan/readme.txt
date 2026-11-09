@@ -1,4 +1,4 @@
-=== TBCI Indexer for Tainacan ===
+=== Thesaurus Indexer for Tainacan ===
 Contributors: CONTA-WORDPRESS-ORG
 Tags: tainacan, indexing, thesaurus, artificial intelligence, museums
 Requires at least: 6.5
@@ -23,7 +23,7 @@ In an evaluation with 100 Information Science articles, the indexer reached an F
 
 == External services ==
 
-This plugin connects to an external AI API to identify the main concepts of an item. By default it uses Groq (https://groq.com), and the address can be changed to any other OpenAI-compatible API in Settings > TBCI Indexer.
+This plugin connects to an external AI API to identify the main concepts of an item. By default it uses Groq (https://groq.com), and the address can be changed to any other OpenAI-compatible API in Settings > Thesaurus Indexer.
 
 What is sent: the title and the description of the item, and the API key you configured.
 
@@ -38,8 +38,8 @@ If you use another provider, its own terms and privacy policy apply. To keep all
 
 1. Install and activate Tainacan.
 2. Install this plugin from Plugins > Add New, or upload the .zip file in Plugins > Add New > Upload Plugin, and activate it.
-3. Create a free API key at https://console.groq.com/keys and paste it in Settings > TBCI Indexer.
-4. Open Tainacan > Other > TBCI Indexer, choose a collection and click "Suggest terms" on an item.
+3. Create a free API key at https://console.groq.com/keys and paste it in Settings > Thesaurus Indexer.
+4. Open Tainacan > Other > Thesaurus Indexer, choose a collection and click "Suggest terms" on an item.
 
 == Frequently Asked Questions ==
 

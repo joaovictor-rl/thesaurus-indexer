@@ -17,7 +17,7 @@ function itbci_extrair_conceitos($titulo, $resumo)
 {
     $config = itbci_config();
     if (!$config['chave']) {
-        return new WP_Error('itbci', __('Add your API key in Settings → TBCI Indexer.', 'tbci-indexer-for-tainacan'));
+        return new WP_Error('itbci', __('Add your API key in Settings → Thesaurus Indexer.', 'thesaurus-indexer-for-tainacan'));
     }
 
     $resposta = wp_remote_post(rtrim($config['url'], '/') . '/chat/completions', [
@@ -43,8 +43,8 @@ function itbci_extrair_conceitos($titulo, $resumo)
     if (wp_remote_retrieve_response_code($resposta) !== 200) {
         return new WP_Error('itbci', sprintf(
             /* translators: %s: error message returned by the API */
-            __('The API returned an error: %s', 'tbci-indexer-for-tainacan'),
-            $dados['error']['message'] ?? __('no details', 'tbci-indexer-for-tainacan')
+            __('The API returned an error: %s', 'thesaurus-indexer-for-tainacan'),
+            $dados['error']['message'] ?? __('no details', 'thesaurus-indexer-for-tainacan')
         ));
     }
 
@@ -52,7 +52,7 @@ function itbci_extrair_conceitos($titulo, $resumo)
     $texto = trim(preg_replace('/^```(json)?|```$/', '', $texto));
     $json = json_decode($texto, true);
     if (!isset($json['conceitos']) || !is_array($json['conceitos'])) {
-        return new WP_Error('itbci', __('The AI did not answer in the expected format.', 'tbci-indexer-for-tainacan'));
+        return new WP_Error('itbci', __('The AI did not answer in the expected format.', 'thesaurus-indexer-for-tainacan'));
     }
     return array_values(array_filter($json['conceitos'], 'is_string'));
 }

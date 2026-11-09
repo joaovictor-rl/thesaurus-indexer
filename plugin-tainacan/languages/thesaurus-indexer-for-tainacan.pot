@@ -1,16 +1,16 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TBCI Indexer for Tainacan 0.3.0\n"
+"Project-Id-Version: Thesaurus Indexer for Tainacan 0.3.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Domain: tbci-indexer-for-tainacan\n"
+"X-Domain: thesaurus-indexer-for-tainacan\n"
 
-msgid "TBCI Indexer"
+msgid "Thesaurus Indexer"
 msgstr ""
 
-msgid "TBCI Indexer settings"
+msgid "Thesaurus Indexer settings"
 msgstr ""
 
 msgid ""
@@ -33,7 +33,7 @@ msgstr ""
 msgid "Save settings"
 msgstr ""
 
-msgid "Add your API key in Settings → TBCI Indexer."
+msgid "Add your API key in Settings → Thesaurus Indexer."
 msgstr ""
 
 msgid "The API returned an error: %s"
