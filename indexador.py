@@ -35,7 +35,7 @@ def extrair_conceitos(titulo, resumo):
 
 def indexar(titulo, resumo, mapa):
     # a IA só identifica os conceitos; quem decide o termo final é o tesauro,
-    # então a resposta sempre sai em descritores autorizados do TBCI
+    # então a resposta sempre sai em descritores autorizados do vocabulário
     conceitos = extrair_conceitos(titulo, resumo)
     sem_par = [c for c in conceitos if not tesauro.descritores([c], mapa)]
     return tesauro.descritores(conceitos, mapa), sem_par
@@ -45,5 +45,5 @@ if __name__ == "__main__":
     # uso: python indexador.py "título" "resumo"
     titulo, resumo = sys.argv[1], sys.argv[2]
     descritores, sem_par = indexar(titulo, resumo, tesauro.mapa_de_busca(tesauro.carregar()))
-    print("Descritores do TBCI:", descritores)
+    print("Descritores:", descritores)
     print("Conceitos sem par no tesauro:", sem_par)

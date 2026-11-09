@@ -65,10 +65,33 @@ python 4_comparar.py       # treina o Annif, gera a tabela e o gráfico
 
 O Annif é feito para Linux; no Windows, use o Colab. Se o limite da API acabar no meio da etapa 3, rode de novo mais tarde: ela continua de onde parou. Depois, `python 4_comparar.py --so-llm` atualiza só o resultado do LLM, reaproveitando o Annif.
 
+## Usar outro vocabulário
+
+Os scripts também aceitam outro tesauro ou lista de termos, em dois formatos:
+
+- **CSV**, com as colunas `termo, use, up, tg, te, tr`. Quando há mais de um valor, separe com `;`. Uma remissiva é uma linha com a coluna `use` preenchida:
+
+  ```csv
+  termo,use,up,tg,te,tr
+  cadeiras,,cadeira de balanço,mobiliário,,
+  cadeira de balanço,cadeiras,,,,
+  mobiliário,,,,cadeiras,
+  ```
+
+- **SKOS** (`.ttl`, `.rdf`, `.xml`), o formato em que muitos tesauros são publicados na internet. O `prefLabel` vira o descritor e o `altLabel`, a remissiva. Quando há vários idiomas, o programa usa os rótulos em português.
+
+Indique o arquivo com a variável `TESAURO`:
+
+```bash
+TESAURO=meu_tesauro.csv python indexador.py "título" "resumo"
+```
+
+No PowerShell: `$env:TESAURO="meu_tesauro.csv"`. Os resultados acima valem para o TBCI com artigos de Ciência da Informação. Para avaliar outro vocabulário, use documentos da mesma área dele.
+
 ## Estrutura
 
 ```
-tesauro.py          carrega o TBCI e encontra o descritor de cada termo
+tesauro.py          carrega o tesauro (JSON, CSV ou SKOS) e encontra o descritor de cada termo
 indexador.py        LLM identifica os conceitos, TBCI escolhe os descritores
 1_coletar.py … 4_comparar.py   as etapas da avaliação, em ordem
 extrair_tbci.py     gera o tbci.json a partir do PDF do tesauro (o tesauro não vem no repositório)
