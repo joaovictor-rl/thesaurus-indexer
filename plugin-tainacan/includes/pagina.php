@@ -9,49 +9,67 @@ add_action('admin_menu', function () {
     $icone = '<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="1em" height="1em" viewBox="0 0 24 24">'
         . '<path d="M21.4 11.6l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"/></svg>';
     $rotulo = '<span class="icon" aria-hidden="true">' . $icone . '</span><span class="menu-text">' . esc_html__('Thesaurus Indexer', 'thesaurus-indexer-for-tainacan') . '</span>';
-    add_submenu_page('tainacan_other_links', __('Thesaurus Indexer', 'thesaurus-indexer-for-tainacan'), $rotulo, 'edit_posts', 'itbci', 'itbci_tela');
+    add_submenu_page('tainacan_other_links', __('Thesaurus Indexer', 'thesaurus-indexer-for-tainacan'), $rotulo, 'edit_posts', 'thindex', 'thindex_tela');
 }, 20);
 
-add_action('admin_post_itbci_aplicar', 'itbci_aplicar');
+add_action('admin_post_thindex_aplicar', 'thindex_aplicar');
 
 // parâmetros de navegação da página: só são lidos e viram números; a ação que grava dados (aplicar) usa nonce
-function itbci_parametro($nome, $padrao = 0)
+function thindex_parametro($nome, $padrao = 0)
 {
     return isset($_GET[$nome]) ? absint($_GET[$nome]) : $padrao; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 }
 
-function itbci_url($parametros = [])
+function thindex_url($parametros = [])
 {
-    return add_query_arg($parametros, admin_url('admin.php?page=itbci'));
+    return add_query_arg($parametros, admin_url('admin.php?page=thindex'));
 }
 
-function itbci_tela()
+function thindex_tela()
 {
-    $colecao = itbci_parametro('colecao');
-    $item = itbci_parametro('item');
+    $colecao = thindex_parametro('colecao');
+    $item = thindex_parametro('item');
+
+    $importar = (bool) thindex_parametro('importar');
 
     echo '<div class="wrap"><h1>' . esc_html__('Thesaurus Indexer', 'thesaurus-indexer-for-tainacan') . '</h1>';
-    echo '<p>' . esc_html__('Suggests descriptors from the Brazilian Thesaurus of Information Science (TBCI) based on the title and description of each item.', 'thesaurus-indexer-for-tainacan') . '</p>';
+    printf(
+        '<nav class="nav-tab-wrapper"><a href="%s" class="nav-tab%s">%s</a><a href="%s" class="nav-tab%s">%s</a></nav>',
+        esc_url(thindex_url()),
+        $importar ? '' : ' nav-tab-active',
+        esc_html__('Suggest terms', 'thesaurus-indexer-for-tainacan'),
+        esc_url(thindex_url(['importar' => 1])),
+        $importar ? ' nav-tab-active' : '',
+        esc_html__('Import a thesaurus', 'thesaurus-indexer-for-tainacan')
+    );
 
-    $aplicados = itbci_parametro('aplicados', null);
+    if ($importar) {
+        thindex_tela_importar();
+        echo '</div>';
+        return;
+    }
+
+    echo '<p>' . esc_html__('Suggests terms from the taxonomies of each collection, based on the text fields of the item. Nothing is saved without your confirmation.', 'thesaurus-indexer-for-tainacan') . '</p>';
+
+    $aplicados = thindex_parametro('aplicados', null);
     if ($aplicados !== null) {
         /* translators: %d: number of terms applied */
         $mensagem = sprintf(_n('%d term applied to the item.', '%d terms applied to the item.', $aplicados, 'thesaurus-indexer-for-tainacan'), $aplicados);
         echo '<div class="notice notice-success"><p>' . esc_html($mensagem) . '</p></div>';
     }
 
-    itbci_escolher_colecao($colecao);
+    thindex_escolher_colecao($colecao);
 
     if ($item && $colecao) {
-        itbci_sugestoes($colecao, $item);
+        thindex_sugestoes($colecao, $item);
     } elseif ($colecao) {
-        itbci_lista_itens($colecao);
+        thindex_lista_itens($colecao);
     }
 
     echo '</div>';
 }
 
-function itbci_escolher_colecao($atual)
+function thindex_escolher_colecao($atual)
 {
     $colecoes = get_posts(['post_type' => 'tainacan-collection', 'post_status' => 'any', 'numberposts' => -1]);
     if (!$colecoes) {
@@ -60,9 +78,9 @@ function itbci_escolher_colecao($atual)
     }
     ?>
     <form method="get">
-        <input type="hidden" name="page" value="itbci">
-        <label for="itbci-colecao"><?php esc_html_e('Collection:', 'thesaurus-indexer-for-tainacan'); ?></label>
-        <select id="itbci-colecao" name="colecao">
+        <input type="hidden" name="page" value="thindex">
+        <label for="thindex-colecao"><?php esc_html_e('Collection:', 'thesaurus-indexer-for-tainacan'); ?></label>
+        <select id="thindex-colecao" name="colecao">
             <?php foreach ($colecoes as $c) : ?>
                 <option value="<?php echo esc_attr($c->ID); ?>" <?php selected($atual, $c->ID); ?>><?php echo esc_html($c->post_title); ?></option>
             <?php endforeach; ?>
@@ -72,11 +90,11 @@ function itbci_escolher_colecao($atual)
     <?php
 }
 
-function itbci_lista_itens($colecao)
+function thindex_lista_itens($colecao)
 {
-    $pagina = max(1, itbci_parametro('pg', 1));
+    $pagina = max(1, thindex_parametro('pg', 1));
     $consulta = new WP_Query([
-        'post_type' => itbci_tipo_dos_itens($colecao),
+        'post_type' => thindex_tipo_dos_itens($colecao),
         'post_status' => ['publish', 'private', 'draft'],
         'posts_per_page' => 20,
         'paged' => $pagina,
@@ -96,7 +114,7 @@ function itbci_lista_itens($colecao)
     );
     foreach ($consulta->posts as $p) {
         $termos = wp_get_object_terms($p->ID, get_object_taxonomies($p->post_type), ['fields' => 'names']);
-        $link = wp_nonce_url(itbci_url(['colecao' => $colecao, 'item' => $p->ID]), 'itbci_sugerir_' . $p->ID);
+        $link = wp_nonce_url(thindex_url(['colecao' => $colecao, 'item' => $p->ID]), 'thindex_sugerir_' . $p->ID);
         printf(
             '<tr><td>%s</td><td>%s</td><td><a class="button" href="%s">%s</a></td></tr>',
             esc_html($p->post_title ?: __('(no title)', 'thesaurus-indexer-for-tainacan')),
@@ -110,21 +128,42 @@ function itbci_lista_itens($colecao)
     echo '<p>' . wp_kses_post(paginate_links(['base' => add_query_arg('pg', '%#%'), 'format' => '', 'current' => $pagina, 'total' => $consulta->max_num_pages])) . '</p>';
 }
 
-function itbci_sugestoes($colecao, $item_id)
+function thindex_sugestoes($colecao, $item_id)
 {
-    check_admin_referer('itbci_sugerir_' . $item_id);
+    check_admin_referer('thindex_sugerir_' . $item_id);
     $item = get_post($item_id);
-    if (!$item || $item->post_type !== itbci_tipo_dos_itens($colecao)) {
+    if (!$item || $item->post_type !== thindex_tipo_dos_itens($colecao)) {
         echo '<p>' . esc_html__('Item not found in this collection.', 'thesaurus-indexer-for-tainacan') . '</p>';
         return;
     }
 
-    $titulo = $item->post_title;
-    $resumo = wp_strip_all_tags($item->post_content);
-    echo '<h2>' . esc_html($titulo) . '</h2>';
-    echo '<p><em>' . esc_html($resumo ?: __('This item has no description; the suggestion will use only the title.', 'thesaurus-indexer-for-tainacan')) . '</em></p>';
+    // a IA lê todos os campos de texto da ficha, não só título e descrição
+    $ficha = thindex_ficha_do_item($item_id);
+    echo '<h2>' . esc_html($item->post_title) . '</h2>';
+    if (!$ficha) {
+        echo '<p>' . esc_html__('This item has no text to analyse.', 'thesaurus-indexer-for-tainacan') . '</p>';
+        return;
+    }
+    echo '<details><summary>' . esc_html__('Text sent to the AI', 'thesaurus-indexer-for-tainacan') . '</summary><p><em>' . nl2br(esc_html(implode("\n", $ficha))) . '</em></p></details>';
 
-    $resultado = itbci_indexar($titulo, $resumo);
+    // sem taxonomia na coleção não há de onde tirar termos: explica o que fazer, sem chamar a IA
+    $taxonomias = thindex_taxonomias_da_colecao($colecao);
+    if (!$taxonomias) {
+        printf(
+            '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
+            esc_html__('This collection has no taxonomy with terms yet. The suggestions come from the collection taxonomies: create one in Tainacan → Taxonomies (for example "Object type" or "Material"), add some terms and add it to the collection as a Taxonomy metadatum, or import a thesaurus.', 'thesaurus-indexer-for-tainacan'),
+            esc_url(thindex_url(['importar' => 1])),
+            esc_html__('Import a thesaurus', 'thesaurus-indexer-for-tainacan')
+        );
+        return;
+    }
+    if (thindex_total_de_termos($taxonomias) > THINDEX_MAXIMO_DE_TERMOS) {
+        /* translators: %d: maximum number of terms */
+        echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('The taxonomies of this collection have more than %d terms, which is too much to send to the AI at once.', 'thesaurus-indexer-for-tainacan'), THINDEX_MAXIMO_DE_TERMOS)) . '</p></div>';
+        return;
+    }
+
+    $resultado = thindex_indexar($ficha, $taxonomias);
     if (is_wp_error($resultado)) {
         echo '<div class="notice notice-error"><p>' . esc_html($resultado->get_error_message()) . '</p></div>';
         return;
@@ -132,58 +171,62 @@ function itbci_sugestoes($colecao, $item_id)
 
     ?>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-        <input type="hidden" name="action" value="itbci_aplicar">
+        <input type="hidden" name="action" value="thindex_aplicar">
         <input type="hidden" name="colecao" value="<?php echo esc_attr($colecao); ?>">
         <input type="hidden" name="item" value="<?php echo esc_attr($item_id); ?>">
-        <?php wp_nonce_field('itbci_aplicar_' . $item_id); ?>
+        <?php wp_nonce_field('thindex_aplicar_' . $item_id); ?>
 
-        <h3><?php esc_html_e('Suggested TBCI descriptors', 'thesaurus-indexer-for-tainacan'); ?></h3>
-        <?php if (!$resultado['descritores']) : ?>
-            <p><?php esc_html_e('No concept was found in the thesaurus.', 'thesaurus-indexer-for-tainacan'); ?></p>
+        <h3><?php esc_html_e('Suggested terms', 'thesaurus-indexer-for-tainacan'); ?></h3>
+        <?php if (!$resultado['sugestoes']) : ?>
+            <p><?php esc_html_e('No term of the collection taxonomies fits this item.', 'thesaurus-indexer-for-tainacan'); ?></p>
         <?php endif; ?>
-        <?php foreach ($resultado['descritores'] as $d) : ?>
-            <label style="display:block"><input type="checkbox" name="termos[]" value="<?php echo esc_attr($d); ?>" checked> <?php echo esc_html($d); ?></label>
+        <?php foreach ($resultado['sugestoes'] as $grupo) : ?>
+            <p style="margin-bottom:0"><strong><?php echo esc_html($grupo['nome']); ?></strong></p>
+            <?php foreach ($grupo['termos'] as $termo) : ?>
+                <label style="display:block;margin-left:1em"><input type="checkbox" name="termos[<?php echo esc_attr($grupo['id']); ?>][]" value="<?php echo esc_attr($termo); ?>" checked> <?php echo esc_html($termo); ?></label>
+            <?php endforeach; ?>
         <?php endforeach; ?>
 
         <?php if ($resultado['sem_par']) : ?>
-            <h3><?php esc_html_e('Concepts not found in the thesaurus', 'thesaurus-indexer-for-tainacan'); ?></h3>
+            <h3><?php esc_html_e('Concepts not found in the taxonomies', 'thesaurus-indexer-for-tainacan'); ?></h3>
             <p><?php echo esc_html(implode('; ', $resultado['sem_par'])); ?></p>
+            <p class="description"><?php esc_html_e('They may be worth adding to a taxonomy, if they are useful for the collection.', 'thesaurus-indexer-for-tainacan'); ?></p>
         <?php endif; ?>
 
-        <?php if ($resultado['descritores']) : ?>
-            <p><?php
-            /* translators: %s: name of the metadatum that receives the terms */
-            printf(esc_html__('The checked terms go to the collection metadatum %s, which is created if it does not exist yet.', 'thesaurus-indexer-for-tainacan'), '<strong>' . esc_html(ITBCI_TAXONOMIA) . '</strong>');
-            ?></p>
+        <?php if ($resultado['sugestoes']) : ?>
             <?php submit_button(__('Apply checked terms', 'thesaurus-indexer-for-tainacan')); ?>
         <?php endif; ?>
     </form>
-    <p><a href="<?php echo esc_url(itbci_url(['colecao' => $colecao])); ?>">&larr; <?php esc_html_e('Back to items', 'thesaurus-indexer-for-tainacan'); ?></a></p>
+    <p><a href="<?php echo esc_url(thindex_url(['colecao' => $colecao])); ?>">&larr; <?php esc_html_e('Back to items', 'thesaurus-indexer-for-tainacan'); ?></a></p>
     <?php
 }
 
-function itbci_aplicar()
+function thindex_aplicar()
 {
     $item = absint($_POST['item'] ?? 0);
     $colecao = absint($_POST['colecao'] ?? 0);
-    check_admin_referer('itbci_aplicar_' . $item);
+    check_admin_referer('thindex_aplicar_' . $item);
     if (!current_user_can('edit_post', $item)) {
         wp_die(esc_html__('You are not allowed to edit this item.', 'thesaurus-indexer-for-tainacan'));
     }
 
-    $taxonomia = itbci_taxonomia();
-    itbci_garantir_metadado($colecao, $taxonomia);
-
-    // só aceita descritores que existem no tesauro
-    $validos = array_unique(array_values(itbci_mapa()));
-    $termos = array_values(array_intersect(array_map('sanitize_text_field', wp_unslash((array) ($_POST['termos'] ?? []))), $validos));
-
-    // true = acrescenta aos termos que o item já tem, sem apagar nenhum
-    $resultado = wp_set_object_terms($item, $termos, $taxonomia->get_db_identifier(), true);
-    if (is_wp_error($resultado)) {
-        wp_die(esc_html($resultado->get_error_message()));
+    $enviados = (array) wp_unslash($_POST['termos'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cada valor é conferido na lista abaixo
+    $total = 0;
+    foreach (thindex_taxonomias_da_colecao($colecao) as $t) {
+        // só aceita termos que existem na taxonomia, e só taxonomias da própria coleção
+        $marcados = array_map('sanitize_text_field', (array) ($enviados[$t['id']] ?? []));
+        $termos = array_values(array_intersect($marcados, $t['termos']));
+        if (!$termos) {
+            continue;
+        }
+        // true = acrescenta aos termos que o item já tem, sem apagar nenhum
+        $resultado = wp_set_object_terms($item, $termos, 'tnc_tax_' . $t['id'], true);
+        if (is_wp_error($resultado)) {
+            wp_die(esc_html($resultado->get_error_message()));
+        }
+        $total += count($termos);
     }
 
-    wp_safe_redirect(itbci_url(['colecao' => $colecao, 'aplicados' => count($termos)]));
+    wp_safe_redirect(thindex_url(['colecao' => $colecao, 'aplicados' => $total]));
     exit;
 }

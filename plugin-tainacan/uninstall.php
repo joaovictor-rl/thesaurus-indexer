@@ -4,7 +4,7 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
-// apaga só as configurações; a taxonomia e os termos aplicados ficam, porque já fazem parte do acervo
-delete_option('itbci_url');
-delete_option('itbci_chave');
-delete_option('itbci_modelo');
+// apaga só as configurações; as taxonomias e os termos aplicados ficam, porque fazem parte do acervo
+delete_option('thindex_url');
+delete_option('thindex_chave');
+delete_option('thindex_modelo');
