@@ -1,11 +1,5 @@
-# gerados pelos scripts; qualquer pessoa recria rodando o notebook
-dados/*
-!dados/.gitkeep
-# pasta onde o Annif guarda os modelos treinados
-data/
-__pycache__/
-.venv/
-# o TBCI não é distribuído com o projeto: cada pessoa gera o tbci.json
-# a partir do PDF oficial (python extrair_tbci.py TBCI.pdf)
-tbci.json
+# arquivos locais de teste, que não vão para o repositório
+vocabularios/
 *.pdf
+*.zip
+__pycache__/
