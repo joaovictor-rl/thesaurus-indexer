@@ -1,31 +1,46 @@
 === Thesaurus Indexer for Tainacan ===
 Contributors: CONTA-WORDPRESS-ORG
-Tags: tainacan, indexing, thesaurus, artificial intelligence, museums
+Tags: tainacan, indexing, thesaurus, taxonomy, museums
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: tainacan
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Suggests descriptors from the Brazilian Thesaurus of Information Science (TBCI) for Tainacan items, using AI.
+Suggests indexing terms for Tainacan items from the taxonomies of each collection, using AI.
 
 == Description ==
 
-The plugin reads the title and description of a Tainacan item, asks an AI model for the main concepts of the document and translates those concepts into authorized descriptors of the TBCI, including through its "use" references. The cataloguer sees the suggestions, unchecks what they do not want and applies the terms to the item: nothing is saved without the confirmation of the person indexing.
+The plugin reads the text fields of a Tainacan item (title, description and the other text metadata) and asks an AI model to pick, in each taxonomy of the collection, the terms that describe the item. The AI recognizes synonyms and variations, but it can only pick terms that exist in the taxonomies, and the plugin checks every term before showing it. The cataloguer sees the suggestions grouped by taxonomy, unchecks what they do not want and applies: nothing is saved without the confirmation of the person indexing.
 
-The terms go to the "Assuntos (TBCI)" taxonomy, which the plugin creates together with the collection metadatum. The plugin works with any OpenAI-compatible API; the default is Groq, which has a free plan.
+**No file is needed to start.** The vocabulary is the taxonomies the institution already uses in Tainacan, and a collection can use several of them at once, one for each field (object type, material, iconography, place...). **The quality of the suggestions depends on these taxonomies**: if a collection has no taxonomy, or only a few terms, there will be few suggestions or none.
 
-The TBCI is a Brazilian Portuguese thesaurus, so the plugin is meant for collections described in Portuguese. The interface is available in English and Brazilian Portuguese.
+To build the taxonomies, it helps to follow a well-known vocabulary for the collection's field, such as:
 
-In an evaluation with 100 Information Science articles, the indexer reached an F1 score of 47%, against 35% for Annif trained with 1,542 articles. Details at https://github.com/joaovictor-rl/tbci-indexer
+* Museum objects: Tesauro de Objetos do Patrimônio Cultural nos Museus Brasileiros (Helena Dodd Ferrez).
+* Scientific instruments and collections: Thesaurus de Acervos Científicos em Língua Portuguesa (MAST and the National Museum of Natural History and Science, Lisbon).
+* Art and architecture: Art & Architecture Thesaurus (AAT, Getty).
+* Iconography: Iconclass.
+* Folklore and popular culture: Tesauro de Folclore e Cultura Popular Brasileira (CNFCP/Iphan).
+* Health: DeCS – Health Sciences Descriptors (BIREME/PAHO/WHO).
+* Agriculture and environment: AGROVOC (FAO).
+
+There are two ways to bring a vocabulary into Tainacan:
+
+* typing or pasting the terms in Tainacan > Taxonomies, one by one or several at once ("Multiple terms insertion");
+* importing a thesaurus published as SKOS (RDF/XML, Turtle or N-Triples, up to 10 MB and 10,000 concepts) in the "Import a thesaurus" tab of the plugin. The plugin creates the taxonomy with its terms and hierarchy, keeps the synonyms in the description of each term, uses the labels in the language of the site when the thesaurus has several languages and, optionally, adds the taxonomy to a collection. Only administrators can import.
+
+Check the license of a vocabulary before importing or copying its terms.
+
+Concepts the AI finds important but that do not exist in any taxonomy are shown separately, as candidates for new terms. The interface is available in English and Brazilian Portuguese, and the taxonomies and item records can be in any language. The plugin works with any OpenAI-compatible API; the default is Groq, which has a free plan.
 
 == External services ==
 
 This plugin connects to an external AI API to identify the main concepts of an item. By default it uses Groq (https://groq.com), and the address can be changed to any other OpenAI-compatible API in Settings > Thesaurus Indexer.
 
-What is sent: the title and the description of the item, and the API key you configured.
+What is sent: the text fields of the item (title, description and other text metadata, cut to a maximum size), the terms of the collection taxonomies, and the API key you configured.
 
 When it is sent: only when a user clicks "Suggest terms" on an item. Nothing is sent automatically or in the background.
 
@@ -38,24 +53,44 @@ If you use another provider, its own terms and privacy policy apply. To keep all
 
 1. Install and activate Tainacan.
 2. Install this plugin from Plugins > Add New, or upload the .zip file in Plugins > Add New > Upload Plugin, and activate it.
-3. Create a free API key at https://console.groq.com/keys and paste it in Settings > Thesaurus Indexer.
-4. Open Tainacan > Other > Thesaurus Indexer, choose a collection and click "Suggest terms" on an item.
+3. In Settings > Thesaurus Indexer, paste an API key. A free Groq key can be created at https://console.groq.com/keys
+4. Make sure the collection has at least one Taxonomy metadatum with terms (Tainacan > Taxonomies, then add it to the collection metadata).
+5. Open Tainacan > Other > Thesaurus Indexer, choose a collection and click "Suggest terms" on an item.
 
 == Frequently Asked Questions ==
 
+= Why are there no suggestions for my items? =
+
+The plugin only suggests terms that exist in the taxonomies of the collection. If the collection has no Taxonomy metadatum, or the taxonomies have few terms or cover another field, there will be few suggestions or none.
+
+= How do I import a thesaurus? =
+
+Open Tainacan > Other > Thesaurus Indexer > Import a thesaurus, upload the SKOS file and, if you want, choose a collection to add it to. Very large thesauri, such as the complete AAT, are published in files of hundreds of megabytes and need to be imported by a technical team.
+
+= Can I use several thesauri? =
+
+Yes. Each vocabulary is a taxonomy in Tainacan, and a collection can have several Taxonomy metadata. The suggestions are grouped by taxonomy and each term goes to its own field.
+
+= Is there a size limit? =
+
+The terms of all the collection taxonomies are sent to the AI with each item, so the plugin stops at 1,500 terms per collection. Each text field of the item is also cut to 1,000 characters, and the whole item to 4,000, to keep the cost of each request low.
+
 = Does the collection data leave my server? =
 
-Yes: the title and description of the item are sent to the configured AI API when you ask for suggestions. See "External services" above. To keep everything on your server, use a local OpenAI-compatible model.
-
-= Why do some concepts appear as "not found in the thesaurus"? =
-
-They are concepts the AI identified that do not exist in the TBCI, not even as a "use" reference. They are shown so the cataloguer can evaluate them, but they cannot be applied.
+Yes: the text of the item and the terms of the taxonomies are sent to the configured AI API when you ask for suggestions. See "External services" above. To keep everything on your server, use a local OpenAI-compatible model, such as Ollama.
 
 = What happens when I uninstall the plugin? =
 
-The settings and the API key are deleted. The "Assuntos (TBCI)" taxonomy and the terms already applied to items are kept, because they are part of the collection.
+The settings and the API key are deleted. The taxonomies and the terms already applied to items are kept, because they are part of the collection.
 
 == Changelog ==
+
+= 0.4.0 =
+* Import of thesauri published as SKOS (RDF/XML, Turtle or N-Triples) as Tainacan taxonomies.
+* New name: Thesaurus Indexer for Tainacan.
+* The plugin no longer comes with a vocabulary: the suggestions come from the taxonomies of each collection, and a collection can use several of them.
+* The AI reads all the text fields of the item and picks terms only from the taxonomies; synonyms are recognized.
+* Concepts not found in the taxonomies are shown as candidates for new terms.
 
 = 0.3.0 =
 * Interface in English with a Brazilian Portuguese translation.
@@ -68,16 +103,14 @@ The settings and the API key are deleted. The "Assuntos (TBCI)" taxonomy and the
 = 0.1.0 =
 * First version.
 
+== Third-party libraries ==
+
+The plugin includes EasyRdf 1.1.1 (https://github.com/easyrdf/easyrdf), BSD 3-Clause License, used only to read SKOS files when a thesaurus is imported.
+
 == References and inspiration ==
 
-The plugin follows the three indexing steps described by Kobashi (2008): analysing the text, selecting the most significant concepts and standardizing the terms with a controlled vocabulary. The AI does the first two steps and the thesaurus does the third. The vocabulary is the TBCI (Pinheiro; Ferrez, 2014). Borges and Martins (2023) had already used Annif with the TBCI to index a Tainacan collection, and Lapa and Correa (2026) evaluated Annif with the TBCI as a support tool for human indexers. Annif is used as the baseline in the project's evaluation.
+The plugin follows the three indexing steps described by Kobashi (2008): analysing the text, selecting the most significant concepts and standardizing the terms with a controlled vocabulary. The AI analyses the item and selects the concepts, and the taxonomies of the collection standardize them: only their terms can be applied. Borges and Martins (2023) proposed a framework for automatic subject indexing in a Tainacan repository.
 
 BORGES, Jean Carlos; MARTINS, Dalton Lopes. Framework genérico para geração automática de assuntos e indexação em repositório digital. Perspectivas em Ciência da Informação, v. 28, 2023.
 
 KOBASHI, Nair Yumiko. Vocabulário controlado: estrutura e utilização. Brasília: ENAP, 2008. Text prepared for the research Mapeamento da Oferta de Capacitação nas Escolas de Governo (version 2, Dec. 3, 2008).
-
-LAPA, Remi Correia; CORREA, Renato Fernandes. Avaliação do sistema de indexação automática Annif em artigos de periódicos em Ciência da Informação. Encontros Bibli, v. 31, 2026.
-
-PINHEIRO, Lena Vania Ribeiro; FERREZ, Helena Dodd. Tesauro Brasileiro de Ciência da Informação. Rio de Janeiro: IBICT, 2014.
-
-Annif: open source automated subject indexing tool by the National Library of Finland. Available at: https://annif.org.

@@ -4,24 +4,28 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const ITBCI_PLURAIS = [
+// o vocabulário são as taxonomias que a coleção já usa no Tainacan.
+// A IA escolhe termos dessas listas; aqui o plugin confere que cada termo devolvido existe de fato,
+// tolerando só diferenças de maiúsculas, acentos e plural
+
+const THINDEX_PLURAIS = [
     ['oes', 'ao'], ['aes', 'ao'], ['ais', 'al'], ['eis', 'el'],
     ['ois', 'ol'], ['ns', 'm'], ['s', ''],
 ];
 
-function itbci_normalizar($texto)
+function thindex_normalizar($texto)
 {
     $texto = remove_accents(mb_strtolower($texto, 'UTF-8'));
     $texto = str_replace('-', ' ', $texto);
     return trim(preg_replace('/\s+/u', ' ', $texto));
 }
 
-function itbci_singular_palavra($palavra)
+function thindex_singular_palavra($palavra)
 {
     if (mb_strlen($palavra) <= 3) {
         return $palavra;
     }
-    foreach (ITBCI_PLURAIS as [$fim, $troca]) {
+    foreach (THINDEX_PLURAIS as [$fim, $troca]) {
         if (substr($palavra, -strlen($fim)) === $fim) {
             return substr($palavra, 0, -strlen($fim)) . $troca;
         }
@@ -29,49 +33,32 @@ function itbci_singular_palavra($palavra)
     return $palavra;
 }
 
-// aproximação: reduz cada palavra ao singular pelas terminações mais comuns
-function itbci_singular($chave)
+// aproximação: reduz cada palavra ao singular pelas terminações mais comuns do português
+// (o "s" final cobre também o inglês e o espanhol); serve só para tolerar diferenças da IA
+function thindex_singular($chave)
 {
-    return implode(' ', array_map('itbci_singular_palavra', explode(' ', $chave)));
+    return implode(' ', array_map('thindex_singular_palavra', explode(' ', $chave)));
 }
 
-// mapa "termo normalizado" => descritor do TBCI (remissivas USE apontam para o descritor)
-function itbci_mapa()
+// devolve, para cada palavra, o termo da lista com o mesmo nome; o que não existe na lista fica de fora
+function thindex_termos_da_lista($palavras, $lista)
 {
-    static $mapa = null;
-    if ($mapa !== null) {
-        return $mapa;
-    }
-
-    $termos = json_decode(file_get_contents(ITBCI_DIR . '/tbci.json'), true);
     $mapa = [];
-    foreach ($termos as $t) {
-        if (!$t['use']) {
-            $destino = $t['termo'];
-        } elseif (count($t['use']) === 1) {
-            $destino = $t['use'][0];
-        } else {
-            continue; // USE com mais de uma opção é ambíguo
-        }
-        $chave = itbci_normalizar($t['termo']);
-        $mapa[$chave] = $destino;
-        $singular = itbci_singular($chave);
-        if (!isset($mapa[$singular])) {
-            $mapa[$singular] = $destino;
-        }
+    foreach ($lista as $termo) {
+        $chave = thindex_normalizar($termo);
+        $mapa[$chave] = $termo;
+        $mapa += [thindex_singular($chave) => $termo];
     }
-    return $mapa;
-}
 
-function itbci_descritores($palavras)
-{
-    $mapa = itbci_mapa();
     $achados = [];
     foreach ($palavras as $p) {
-        $chave = itbci_normalizar($p);
-        $destino = $mapa[$chave] ?? $mapa[itbci_singular($chave)] ?? null;
-        if ($destino && !in_array($destino, $achados, true)) {
-            $achados[] = $destino;
+        if (!is_string($p)) {
+            continue;
+        }
+        $chave = thindex_normalizar($p);
+        $termo = $mapa[$chave] ?? $mapa[thindex_singular($chave)] ?? null;
+        if ($termo !== null && !in_array($termo, $achados, true)) {
+            $achados[] = $termo;
         }
     }
     return $achados;

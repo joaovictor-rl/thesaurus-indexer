@@ -4,35 +4,40 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const ITBCI_INSTRUCAO = 'Você é um indexador de documentos de Ciência da Informação.
-Leia o título e o resumo abaixo e liste de 3 a 8 conceitos principais do documento.
-Escreva cada conceito como um termo curto em português, no estilo de um tesauro
-(substantivos, de preferência no plural, como "bibliotecas universitárias").
-Responda apenas com JSON neste formato: {"conceitos": ["...", "..."]}
+// a IA recebe as listas de termos da coleção e escolhe só entre elas; sinônimos e variações
+// ("cadeira de balanço" -> "cadeiras") ficam por conta dela, mas o termo final sempre vem da lista
+const THINDEX_INSTRUCAO = 'Você ajuda a indexar itens de acervos de museus, arquivos e bibliotecas.
+Leia a ficha do item e escolha, em cada lista abaixo, os termos que descrevem o item.
+Regras:
+- Use só termos que estão nas listas, escritos exatamente como aparecem.
+- Use só o que está escrito na ficha; não deduza estilo, autor, época ou local que o texto não informe.
+- Se nenhum termo de uma lista servir, deixe essa lista vazia.
+- Em "sem_par", liste até 5 conceitos importantes do item que não existem em nenhuma lista, no idioma da ficha.
+Responda apenas com JSON neste formato:
+{"escolhidos": {"L1": ["..."], "L2": []}, "sem_par": ["..."]}
 
-Título: {titulo}
-Resumo: {resumo}';
+{listas}
 
-function itbci_extrair_conceitos($titulo, $resumo)
+Ficha do item:
+{ficha}';
+
+function thindex_perguntar_ia($pergunta)
 {
-    $config = itbci_config();
+    $config = thindex_config();
     if (!$config['chave']) {
-        return new WP_Error('itbci', __('Add your API key in Settings → Thesaurus Indexer.', 'thesaurus-indexer-for-tainacan'));
+        return new WP_Error('thindex', __('Add your API key in Settings → Thesaurus Indexer.', 'thesaurus-indexer-for-tainacan'));
     }
 
     $resposta = wp_remote_post(rtrim($config['url'], '/') . '/chat/completions', [
-        'timeout' => 60,
+        'timeout' => 90,
         'headers' => [
             'Authorization' => 'Bearer ' . $config['chave'],
             'Content-Type' => 'application/json',
         ],
         'body' => wp_json_encode([
             'model' => $config['modelo'],
-            'max_tokens' => 1000,
-            'messages' => [[
-                'role' => 'user',
-                'content' => str_replace(['{titulo}', '{resumo}'], [$titulo, $resumo], ITBCI_INSTRUCAO),
-            ]],
+            'max_tokens' => 2000,
+            'messages' => [['role' => 'user', 'content' => $pergunta]],
         ]),
     ]);
     if (is_wp_error($resposta)) {
@@ -41,7 +46,7 @@ function itbci_extrair_conceitos($titulo, $resumo)
 
     $dados = json_decode(wp_remote_retrieve_body($resposta), true);
     if (wp_remote_retrieve_response_code($resposta) !== 200) {
-        return new WP_Error('itbci', sprintf(
+        return new WP_Error('thindex', sprintf(
             /* translators: %s: error message returned by the API */
             __('The API returned an error: %s', 'thesaurus-indexer-for-tainacan'),
             $dados['error']['message'] ?? __('no details', 'thesaurus-indexer-for-tainacan')
@@ -51,24 +56,38 @@ function itbci_extrair_conceitos($titulo, $resumo)
     $texto = trim($dados['choices'][0]['message']['content'] ?? '');
     $texto = trim(preg_replace('/^```(json)?|```$/', '', $texto));
     $json = json_decode($texto, true);
-    if (!isset($json['conceitos']) || !is_array($json['conceitos'])) {
-        return new WP_Error('itbci', __('The AI did not answer in the expected format.', 'thesaurus-indexer-for-tainacan'));
+    if (!is_array($json) || !isset($json['escolhidos']) || !is_array($json['escolhidos'])) {
+        return new WP_Error('thindex', __('The AI did not answer in the expected format.', 'thesaurus-indexer-for-tainacan'));
     }
-    return array_values(array_filter($json['conceitos'], 'is_string'));
+    return $json;
 }
 
-function itbci_indexar($titulo, $resumo)
+// devolve as sugestões agrupadas por taxonomia e os conceitos sem par
+function thindex_indexar($ficha, $taxonomias)
 {
-    $conceitos = itbci_extrair_conceitos($titulo, $resumo);
-    if (is_wp_error($conceitos)) {
-        return $conceitos;
+    $listas = '';
+    foreach ($taxonomias as $i => $t) {
+        $listas .= 'L' . ($i + 1) . ' – ' . $t['nome'] . ': ' . implode('; ', $t['termos']) . "\n";
+    }
+    $pergunta = str_replace(['{listas}', '{ficha}'], [trim($listas), implode("\n", $ficha)], THINDEX_INSTRUCAO);
+
+    $json = thindex_perguntar_ia($pergunta);
+    if (is_wp_error($json)) {
+        return $json;
     }
 
-    $sem_par = array_values(array_filter($conceitos, function ($c) {
-        return !itbci_descritores([$c]);
-    }));
+    $sugestoes = [];
+    foreach ($taxonomias as $i => $t) {
+        // confere cada termo na lista: o que a IA escrever fora dela é descartado
+        $escolhidos = (array) ($json['escolhidos']['L' . ($i + 1)] ?? []);
+        $termos = thindex_termos_da_lista($escolhidos, $t['termos']);
+        if ($termos) {
+            $sugestoes[] = ['id' => $t['id'], 'nome' => $t['nome'], 'termos' => $termos];
+        }
+    }
+
     return [
-        'descritores' => itbci_descritores($conceitos),
-        'sem_par' => $sem_par,
+        'sugestoes' => $sugestoes,
+        'sem_par' => array_values(array_filter((array) ($json['sem_par'] ?? []), 'is_string')),
     ];
 }
