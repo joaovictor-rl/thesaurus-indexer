@@ -10,6 +10,8 @@ const THINDEX_INSTRUCAO = 'Você ajuda a indexar itens de acervos de museus, arq
 Leia a ficha do item e escolha, em cada lista abaixo, os termos que descrevem o item.
 Regras:
 - Use só termos que estão nas listas, escritos exatamente como aparecem.
+- Se um conceito do item for mais específico que um termo da lista, escolha o termo da lista
+  (por exemplo, "madeira torneada" -> "madeira"; "cadeira de balanço" -> "cadeiras").
 - Use só o que está escrito na ficha; não deduza estilo, autor, época ou local que o texto não informe.
 - Se nenhum termo de uma lista servir, deixe essa lista vazia.
 - Em "sem_par", liste até 5 conceitos importantes do item que não existem em nenhuma lista, no idioma da ficha.
@@ -76,11 +78,31 @@ function thindex_indexar($ficha, $taxonomias)
         return $json;
     }
 
+    // rede de segurança para os conceitos que a IA pôs em "sem_par":
+    // - se o conceito existe numa lista, ele volta para as sugestões e sai de "sem_par";
+    // - se ele contém um termo da lista ("madeira torneada" contém "madeira"), o termo geral é sugerido,
+    //   e o conceito continua em "sem_par", porque pode valer como termo novo
+    $sem_par = array_values(array_filter((array) ($json['sem_par'] ?? []), 'is_string'));
+    $recuperados = [];
+
     $sugestoes = [];
     foreach ($taxonomias as $i => $t) {
         // confere cada termo na lista: o que a IA escrever fora dela é descartado
         $escolhidos = (array) ($json['escolhidos']['L' . ($i + 1)] ?? []);
         $termos = thindex_termos_da_lista($escolhidos, $t['termos']);
+        foreach ($sem_par as $conceito) {
+            $achado = thindex_termos_da_lista([$conceito], $t['termos']);
+            if ($achado) {
+                $recuperados[] = $conceito;
+            } else {
+                $achado = thindex_termos_contidos($conceito, $t['termos']);
+            }
+            foreach ($achado as $termo) {
+                if (!in_array($termo, $termos, true)) {
+                    $termos[] = $termo;
+                }
+            }
+        }
         if ($termos) {
             $sugestoes[] = ['id' => $t['id'], 'nome' => $t['nome'], 'termos' => $termos];
         }
@@ -88,6 +110,6 @@ function thindex_indexar($ficha, $taxonomias)
 
     return [
         'sugestoes' => $sugestoes,
-        'sem_par' => array_values(array_filter((array) ($json['sem_par'] ?? []), 'is_string')),
+        'sem_par' => array_values(array_diff($sem_par, $recuperados)),
     ];
 }

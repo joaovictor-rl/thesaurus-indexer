@@ -131,18 +131,6 @@ function thindex_ler_skos($caminho, $formato)
     return ['conceitos' => $conceitos, 'no_idioma' => $no_idioma, 'titulo' => (string) $titulo];
 }
 
-function thindex_salvar($entidade, $repositorio)
-{
-    if (!$entidade->validate()) {
-        return new WP_Error('thindex', sprintf(
-            /* translators: %s: validation errors returned by Tainacan */
-            __('Tainacan rejected the change: %s', 'thesaurus-indexer-for-tainacan'),
-            wp_json_encode($entidade->get_errors())
-        ));
-    }
-    return $repositorio->insert($entidade);
-}
-
 function thindex_criar_taxonomia($nome)
 {
     $taxonomia = new \Tainacan\Entities\Taxonomy();
@@ -151,23 +139,6 @@ function thindex_criar_taxonomia($nome)
     $taxonomia->set_status('publish');
     $taxonomia->set_allow_insert('yes');
     return thindex_salvar($taxonomia, \Tainacan\Repositories\Taxonomies::get_instance());
-}
-
-// sem um metadado do tipo Taxonomia na coleção, a taxonomia não aparece na ficha dos itens
-function thindex_ligar_a_colecao($colecao_id, $taxonomia)
-{
-    $colecao = \Tainacan\Repositories\Collections::get_instance()->fetch($colecao_id);
-    if (!$colecao) {
-        return;
-    }
-    $metadado = new \Tainacan\Entities\Metadatum();
-    $metadado->set_name($taxonomia->get_name());
-    $metadado->set_metadata_type('Tainacan\Metadata_Types\Taxonomy');
-    $metadado->set_metadata_type_options(['taxonomy_id' => $taxonomia->get_id(), 'allow_new_terms' => 'no']);
-    $metadado->set_multiple('yes');
-    $metadado->set_collection($colecao);
-    $metadado->set_status('publish');
-    return thindex_salvar($metadado, \Tainacan\Repositories\Metadata::get_instance());
 }
 
 // cria os termos em duas passadas: primeiro todos, depois liga cada um ao seu pai,

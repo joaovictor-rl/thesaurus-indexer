@@ -13,6 +13,7 @@ add_action('admin_menu', function () {
 }, 20);
 
 add_action('admin_post_thindex_aplicar', 'thindex_aplicar');
+add_action('admin_post_thindex_usar_taxonomia', 'thindex_usar_taxonomia');
 
 // parâmetros de navegação da página: só são lidos e viram números; a ação que grava dados (aplicar) usa nonce
 function thindex_parametro($nome, $padrao = 0)
@@ -50,6 +51,13 @@ function thindex_tela()
     }
 
     echo '<p>' . esc_html__('Suggests terms from the taxonomies of each collection, based on the text fields of the item. Nothing is saved without your confirmation.', 'thesaurus-indexer-for-tainacan') . '</p>';
+
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- só mostra o nome depois de ligar a taxonomia
+    $ligada = sanitize_text_field(wp_unslash($_GET['ligada'] ?? ''));
+    if ($ligada !== '') {
+        /* translators: %s: taxonomy name */
+        echo '<div class="notice notice-success"><p>' . esc_html(sprintf(__('"%s" is now used in this collection.', 'thesaurus-indexer-for-tainacan'), $ligada)) . '</p></div>';
+    }
 
     $aplicados = thindex_parametro('aplicados', null);
     if ($aplicados !== null) {
@@ -92,6 +100,8 @@ function thindex_escolher_colecao($atual)
 
 function thindex_lista_itens($colecao)
 {
+    thindex_quadro_taxonomias($colecao);
+
     $pagina = max(1, thindex_parametro('pg', 1));
     $consulta = new WP_Query([
         'post_type' => thindex_tipo_dos_itens($colecao),
@@ -149,12 +159,7 @@ function thindex_sugestoes($colecao, $item_id)
     // sem taxonomia na coleção não há de onde tirar termos: explica o que fazer, sem chamar a IA
     $taxonomias = thindex_taxonomias_da_colecao($colecao);
     if (!$taxonomias) {
-        printf(
-            '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-            esc_html__('This collection has no taxonomy with terms yet. The suggestions come from the collection taxonomies: create one in Tainacan → Taxonomies (for example "Object type" or "Material"), add some terms and add it to the collection as a Taxonomy metadatum, or import a thesaurus.', 'thesaurus-indexer-for-tainacan'),
-            esc_url(thindex_url(['importar' => 1])),
-            esc_html__('Import a thesaurus', 'thesaurus-indexer-for-tainacan')
-        );
+        thindex_quadro_taxonomias($colecao);
         return;
     }
     if (thindex_total_de_termos($taxonomias) > THINDEX_MAXIMO_DE_TERMOS) {
@@ -228,5 +233,74 @@ function thindex_aplicar()
     }
 
     wp_safe_redirect(thindex_url(['colecao' => $colecao, 'aplicados' => $total]));
+    exit;
+}
+
+// mostra quais vocabulários a coleção usa e oferece, com um clique, os outros que existem no site
+function thindex_quadro_taxonomias($colecao)
+{
+    $usadas = thindex_taxonomias_da_colecao($colecao);
+    $outras = thindex_taxonomias_fora_da_colecao($colecao);
+
+    echo '<div class="card" style="max-width:none">';
+    echo '<h3 style="margin-top:.5em">' . esc_html__('Vocabularies of this collection', 'thesaurus-indexer-for-tainacan') . '</h3>';
+
+    if ($usadas) {
+        $nomes = array_map(function ($t) {
+            /* translators: 1: taxonomy name, 2: number of terms */
+            return sprintf(_n('%1$s (%2$d term)', '%1$s (%2$d terms)', count($t['termos']), 'thesaurus-indexer-for-tainacan'), $t['nome'], count($t['termos']));
+        }, $usadas);
+        echo '<p>' . esc_html__('The suggestions come from:', 'thesaurus-indexer-for-tainacan') . ' <strong>' . esc_html(implode(', ', $nomes)) . '</strong></p>';
+    } else {
+        echo '<p><strong>' . esc_html__('This collection does not use any vocabulary yet, so there is nothing to suggest.', 'thesaurus-indexer-for-tainacan') . '</strong></p>';
+    }
+
+    if ($outras && current_user_can('edit_post', $colecao)) {
+        echo '<p>' . esc_html__('Other vocabularies on this site that can be used here:', 'thesaurus-indexer-for-tainacan') . '</p>';
+        foreach ($outras as $t) {
+            ?>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline-block;margin:0 .5em .5em 0">
+                <input type="hidden" name="action" value="thindex_usar_taxonomia">
+                <input type="hidden" name="colecao" value="<?php echo esc_attr($colecao); ?>">
+                <input type="hidden" name="taxonomia" value="<?php echo esc_attr($t->ID); ?>">
+                <?php wp_nonce_field('thindex_usar_taxonomia_' . $colecao); ?>
+                <button type="submit" class="button"><?php
+                /* translators: %s: taxonomy name */
+                echo esc_html(sprintf(__('Use "%s"', 'thesaurus-indexer-for-tainacan'), $t->post_title));
+                ?></button>
+            </form>
+            <?php
+        }
+    }
+
+    printf(
+        '<p>%s <a href="%s">%s</a></p>',
+        esc_html__('No suitable vocabulary? Create one in Tainacan → Taxonomies or', 'thesaurus-indexer-for-tainacan'),
+        esc_url(thindex_url(['importar' => 1])),
+        esc_html__('import a thesaurus', 'thesaurus-indexer-for-tainacan')
+    );
+    echo '</div>';
+}
+
+// "Usar nesta coleção": cria o campo do tipo Taxonomia na coleção, sem o museólogo precisar mexer nos metadados
+function thindex_usar_taxonomia()
+{
+    $colecao = absint($_POST['colecao'] ?? 0);
+    $taxonomia_id = absint($_POST['taxonomia'] ?? 0);
+    check_admin_referer('thindex_usar_taxonomia_' . $colecao);
+    if (!current_user_can('edit_post', $colecao)) {
+        wp_die(esc_html__('You are not allowed to change this collection.', 'thesaurus-indexer-for-tainacan'));
+    }
+
+    $taxonomia = \Tainacan\Repositories\Taxonomies::get_instance()->fetch($taxonomia_id);
+    if (!$taxonomia || get_post_type($taxonomia_id) !== 'tainacan-taxonomy') {
+        wp_die(esc_html__('Taxonomy not found.', 'thesaurus-indexer-for-tainacan'));
+    }
+    $resultado = thindex_ligar_a_colecao($colecao, $taxonomia);
+    if (is_wp_error($resultado)) {
+        wp_die(esc_html($resultado->get_error_message()));
+    }
+
+    wp_safe_redirect(thindex_url(['colecao' => $colecao, 'ligada' => rawurlencode($taxonomia->get_name())]));
     exit;
 }

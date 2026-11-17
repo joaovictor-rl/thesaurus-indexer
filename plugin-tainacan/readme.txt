@@ -54,8 +54,8 @@ If you use another provider, its own terms and privacy policy apply. To keep all
 1. Install and activate Tainacan.
 2. Install this plugin from Plugins > Add New, or upload the .zip file in Plugins > Add New > Upload Plugin, and activate it.
 3. In Settings > Thesaurus Indexer, paste an API key. A free Groq key can be created at https://console.groq.com/keys
-4. Make sure the collection has at least one Taxonomy metadatum with terms (Tainacan > Taxonomies, then add it to the collection metadata).
-5. Open Tainacan > Other > Thesaurus Indexer, choose a collection and click "Suggest terms" on an item.
+4. Open Tainacan > Other > Thesaurus Indexer and choose a collection. The "Vocabularies of this collection" box shows the taxonomies in use; click "Use ..." to add another taxonomy of the site to the collection with one click.
+5. Click "Suggest terms" on an item, review and apply.
 
 == Frequently Asked Questions ==
 
@@ -86,6 +86,7 @@ The settings and the API key are deleted. The taxonomies and the terms already a
 == Changelog ==
 
 = 0.4.0 =
+* One-click button to use a site taxonomy in a collection, without editing the collection metadata.
 * Import of thesauri published as SKOS (RDF/XML, Turtle or N-Triples) as Tainacan taxonomies.
 * New name: Thesaurus Indexer for Tainacan.
 * The plugin no longer comes with a vocabulary: the suggestions come from the taxonomies of each collection, and a collection can use several of them.
