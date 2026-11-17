@@ -63,3 +63,18 @@ function thindex_termos_da_lista($palavras, $lista)
     }
     return $achados;
 }
+
+// termos da lista que aparecem inteiros dentro do conceito, palavra por palavra e sem ligar para plural:
+// "madeira torneada" contém "madeira"; "cadeira de balanço" contém "cadeiras"
+function thindex_termos_contidos($conceito, $lista)
+{
+    $palavras = ' ' . thindex_singular(thindex_normalizar($conceito)) . ' ';
+    $achados = [];
+    foreach ($lista as $termo) {
+        $chave = thindex_singular(thindex_normalizar($termo));
+        if ($chave !== '' && strpos($palavras, ' ' . $chave . ' ') !== false) {
+            $achados[] = $termo;
+        }
+    }
+    return $achados;
+}

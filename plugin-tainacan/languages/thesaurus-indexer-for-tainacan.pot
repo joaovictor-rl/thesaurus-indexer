@@ -65,9 +65,6 @@ msgid ""
 "The thesaurus has more than %d concepts, which is too large to import here."
 msgstr ""
 
-msgid "Tainacan rejected the change: %s"
-msgstr ""
-
 msgid "Imported by the Thesaurus Indexer."
 msgstr ""
 
@@ -145,12 +142,20 @@ msgid_plural "%d terms applied to the item."
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%1$s (%2$d term)"
+msgid_plural "%1$s (%2$d terms)"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Suggest terms"
 msgstr ""
 
 msgid ""
 "Suggests terms from the taxonomies of each collection, based on the text "
 "fields of the item. Nothing is saved without your confirmation."
+msgstr ""
+
+msgid "\"%s\" is now used in this collection."
 msgstr ""
 
 msgid "No Tainacan collection found. Is Tainacan active?"
@@ -184,13 +189,6 @@ msgid "Text sent to the AI"
 msgstr ""
 
 msgid ""
-"This collection has no taxonomy with terms yet. The suggestions come from "
-"the collection taxonomies: create one in Tainacan → Taxonomies (for example "
-"\"Object type\" or \"Material\"), add some terms and add it to the "
-"collection as a Taxonomy metadatum, or import a thesaurus."
-msgstr ""
-
-msgid ""
 "The taxonomies of this collection have more than %d terms, which is too much"
 " to send to the AI at once."
 msgstr ""
@@ -216,6 +214,38 @@ msgid "Back to items"
 msgstr ""
 
 msgid "You are not allowed to edit this item."
+msgstr ""
+
+msgid "Vocabularies of this collection"
+msgstr ""
+
+msgid "The suggestions come from:"
+msgstr ""
+
+msgid ""
+"This collection does not use any vocabulary yet, so there is nothing to "
+"suggest."
+msgstr ""
+
+msgid "Other vocabularies on this site that can be used here:"
+msgstr ""
+
+msgid "Use \"%s\""
+msgstr ""
+
+msgid "No suitable vocabulary? Create one in Tainacan → Taxonomies or"
+msgstr ""
+
+msgid "import a thesaurus"
+msgstr ""
+
+msgid "You are not allowed to change this collection."
+msgstr ""
+
+msgid "Taxonomy not found."
+msgstr ""
+
+msgid "Tainacan rejected the change: %s"
 msgstr ""
 
 msgid ""

@@ -74,9 +74,6 @@ msgid ""
 "The thesaurus has more than %d concepts, which is too large to import here."
 msgstr "O tesauro tem mais de %d conceitos, grande demais para importar aqui."
 
-msgid "Tainacan rejected the change: %s"
-msgstr "O Tainacan recusou a alteração: %s"
-
 msgid "Imported by the Thesaurus Indexer."
 msgstr "Importado pelo Indexador por Tesauro."
 
@@ -167,6 +164,11 @@ msgid_plural "%d terms applied to the item."
 msgstr[0] "%d termo aplicado ao item."
 msgstr[1] "%d termos aplicados ao item."
 
+msgid "%1$s (%2$d term)"
+msgid_plural "%1$s (%2$d terms)"
+msgstr[0] "%1$s (%2$d termo)"
+msgstr[1] "%1$s (%2$d termos)"
+
 msgid "Suggest terms"
 msgstr "Sugerir termos"
 
@@ -176,6 +178,9 @@ msgid ""
 msgstr ""
 "Sugere termos das taxonomias de cada coleção a partir dos campos de texto do"
 " item. Nada é gravado sem a sua confirmação."
+
+msgid "\"%s\" is now used in this collection."
+msgstr "\"%s\" agora é usado nesta coleção."
 
 msgid "No Tainacan collection found. Is Tainacan active?"
 msgstr "Nenhuma coleção do Tainacan encontrada. O Tainacan está ativo?"
@@ -208,17 +213,6 @@ msgid "Text sent to the AI"
 msgstr "Texto enviado à IA"
 
 msgid ""
-"This collection has no taxonomy with terms yet. The suggestions come from "
-"the collection taxonomies: create one in Tainacan → Taxonomies (for example "
-"\"Object type\" or \"Material\"), add some terms and add it to the "
-"collection as a Taxonomy metadatum, or import a thesaurus."
-msgstr ""
-"Esta coleção ainda não tem nenhuma taxonomia com termos. As sugestões vêm "
-"das taxonomias da coleção: crie uma em Tainacan → Taxonomias (por exemplo, "
-"\"Tipo de objeto\" ou \"Material\"), cadastre alguns termos e adicione-a à "
-"coleção como um metadado do tipo Taxonomia, ou importe um tesauro."
-
-msgid ""
 "The taxonomies of this collection have more than %d terms, which is too much"
 " to send to the AI at once."
 msgstr ""
@@ -249,6 +243,40 @@ msgstr "Voltar para os itens"
 
 msgid "You are not allowed to edit this item."
 msgstr "Você não tem permissão para editar este item."
+
+msgid "Vocabularies of this collection"
+msgstr "Vocabulários desta coleção"
+
+msgid "The suggestions come from:"
+msgstr "As sugestões vêm de:"
+
+msgid ""
+"This collection does not use any vocabulary yet, so there is nothing to "
+"suggest."
+msgstr ""
+"Esta coleção ainda não usa nenhum vocabulário, então não há de onde sugerir "
+"termos."
+
+msgid "Other vocabularies on this site that can be used here:"
+msgstr "Outros vocabulários deste site que podem ser usados aqui:"
+
+msgid "Use \"%s\""
+msgstr "Usar \"%s\""
+
+msgid "No suitable vocabulary? Create one in Tainacan → Taxonomies or"
+msgstr "Nenhum vocabulário serve? Crie um em Tainacan → Taxonomias ou"
+
+msgid "import a thesaurus"
+msgstr "importe um tesauro"
+
+msgid "You are not allowed to change this collection."
+msgstr "Você não tem permissão para alterar esta coleção."
+
+msgid "Taxonomy not found."
+msgstr "Taxonomia não encontrada."
+
+msgid "Tainacan rejected the change: %s"
+msgstr "O Tainacan recusou a alteração: %s"
 
 msgid ""
 "Suggests indexing terms for Tainacan items from the taxonomies of each "
