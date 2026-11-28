@@ -1,4 +1,0 @@
-annif
-sickle
-openai
-matplotlib
