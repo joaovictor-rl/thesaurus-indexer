@@ -12,7 +12,7 @@ Indexing a collection by hand is slow, and many small museums, archives and libr
 
 ## How it works
 
-The AI reads the item record (title, description, material, provenance…) and picks, in each taxonomy of the collection, the terms that describe the item. It recognizes synonyms and more specific concepts ("madeira torneada" → "madeira"), but it can only pick terms that exist in the lists, and the plugin checks each one. The method follows the three indexing steps described by Kobashi (2008): analysing, selecting the concepts and standardizing them with a controlled vocabulary.
+The AI reads the item record (title, description, material, provenance…) and picks, in each taxonomy of the collection, the terms that describe the item. It recognizes synonyms and more specific concepts ("madeira torneada" → "madeira"), but it can only pick terms that exist in the lists, and the plugin checks each one. For each term the AI quotes the passage of the record that supports it; if the passage is not in the record, the term comes unchecked, with a warning. The method follows the three indexing steps described by Kobashi (2008): analysing, selecting the concepts and standardizing them with a controlled vocabulary.
 
 ## Vocabularies
 
@@ -32,13 +32,13 @@ Check the license of each vocabulary before using it.
 
 **Setup (once, usually by IT staff):**
 1. Download the `.zip` from the [Releases](../../releases) page and upload it in **Plugins → Add New → Upload Plugin**.
-2. Create a free [Groq](https://console.groq.com/keys) API key and paste it in **Settings → Thesaurus Indexer**.
+2. Configure the AI: on WordPress 7.0 or newer, an AI connector in **Settings → Connectors** is enough. On older versions, create a free [Groq](https://console.groq.com/keys) API key and paste it in **Settings → Thesaurus Indexer**.
 
 **Day to day:**
 1. Open **Tainacan → Other → Thesaurus Indexer** and choose the collection.
 2. The **Vocabularies of this collection** box shows where the suggestions come from. To use another taxonomy of the site, click **Use "taxonomy name"**.
-3. Click **Suggest terms** on an item. The plugin shows the suggested terms, grouped by taxonomy, and the concepts that are not in any list, as ideas for new terms.
-4. Uncheck what you do not want and click **Apply checked terms**. The terms go to the item record.
+3. Click **Suggest terms** on an item, or **Suggest terms with AI** in the item edition form. The plugin shows the suggested terms, grouped by taxonomy and with the passage that supports each one, and the concepts that are not in any list.
+4. Uncheck what you do not want (in fields that take only one term, pick one), choose a taxonomy for the concepts worth adding as new terms and click **Apply checked terms**. The terms go to the item record.
 
 ## References
 

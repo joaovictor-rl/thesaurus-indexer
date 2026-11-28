@@ -12,7 +12,7 @@ Indexar um acervo à mão é lento, e muitos museus, arquivos e bibliotecas pequ
 
 ## Como funciona
 
-A IA lê a ficha do item (título, descrição, material, procedência…) e escolhe, em cada taxonomia da coleção, os termos que descrevem o item. Ela reconhece sinônimos e conceitos mais específicos ("madeira torneada" → "madeira"), mas só pode escolher termos que existem nas listas, e o plugin confere cada um. O método segue as três etapas da indexação descritas por Kobashi (2008): analisar, selecionar os conceitos e padronizá-los com o vocabulário controlado.
+A IA lê a ficha do item (título, descrição, material, procedência…) e escolhe, em cada taxonomia da coleção, os termos que descrevem o item. Ela reconhece sinônimos e conceitos mais específicos ("madeira torneada" → "madeira"), mas só pode escolher termos que existem nas listas, e o plugin confere cada um. Para cada termo, a IA cita o trecho da ficha que o justifica; se o trecho não estiver na ficha, o termo vem desmarcado, com um aviso. O método segue as três etapas da indexação descritas por Kobashi (2008): analisar, selecionar os conceitos e padronizá-los com o vocabulário controlado.
 
 ## Vocabulários
 
@@ -32,13 +32,13 @@ Confira a licença de cada vocabulário antes de usar.
 
 **Configuração (uma vez só, normalmente pela TI):**
 1. Baixe o `.zip` na página de [Releases](../../releases) e envie em **Plugins → Adicionar novo → Enviar plugin**.
-2. Crie uma chave gratuita no [Groq](https://console.groq.com/keys) e cole em **Configurações → Indexador por Tesauro**.
+2. Configure a IA: no WordPress 7.0 ou mais novo, basta ter um conector em **Configurações → Conectores**. Em versões anteriores, crie uma chave gratuita no [Groq](https://console.groq.com/keys) e cole em **Configurações → Indexador por Tesauro**.
 
 **No dia a dia:**
 1. Abra **Tainacan → Outros → Indexador por Tesauro** e escolha a coleção.
 2. O quadro **Vocabulários desta coleção** mostra de onde vêm as sugestões. Para usar outra taxonomia do site, clique em **Usar "nome da taxonomia"**.
-3. Clique em **Sugerir termos** num item. O plugin mostra os termos sugeridos, agrupados por taxonomia, e os conceitos que não estão em nenhuma lista, como ideia de termos novos.
-4. Desmarque o que não quiser e clique em **Aplicar termos marcados**. Os termos vão para a ficha do item.
+3. Clique em **Sugerir termos** num item, ou em **Sugerir termos com IA** na própria tela de edição do item. O plugin mostra os termos sugeridos, agrupados por taxonomia e com o trecho que justifica cada um, e os conceitos que não estão em nenhuma lista.
+4. Desmarque o que não quiser (nos campos que aceitam um termo só, escolha um), escolha a taxonomia dos conceitos que valem como termo novo e clique em **Aplicar termos marcados**. Os termos vão para a ficha do item.
 
 ## Referências
 
