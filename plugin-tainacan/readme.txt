@@ -13,7 +13,7 @@ Suggests indexing terms for Tainacan items from the taxonomies of each collectio
 
 == Description ==
 
-The plugin reads the text fields of a Tainacan item (title, description and the other text metadata) and asks an AI model to pick, in each taxonomy of the collection, the terms that describe the item. The AI recognizes synonyms and variations, but it can only pick terms that exist in the taxonomies, and the plugin checks every term before showing it. The cataloguer sees the suggestions grouped by taxonomy, unchecks what they do not want and applies: nothing is saved without the confirmation of the person indexing.
+The plugin reads the text fields of a Tainacan item (title, description and the other text metadata) and asks an AI model to pick, in each taxonomy of the collection, the terms that describe the item. The AI recognizes synonyms and variations, but it can only pick terms that exist in the taxonomies, and the plugin checks every term before showing it. For each term the AI quotes the passage of the record that supports it; when the passage is not found in the record, the term comes unchecked, with a warning. The cataloguer sees the suggestions grouped by taxonomy, unchecks what they do not want and applies: nothing is saved without the confirmation of the person indexing. The suggestions can be opened from the plugin page or from a "Suggest terms with AI" button in the item edition form.
 
 **No file is needed to start.** The vocabulary is the taxonomies the institution already uses in Tainacan, and a collection can use several of them at once, one for each field (object type, material, iconography, place...). **The quality of the suggestions depends on these taxonomies**: if a collection has no taxonomy, or only a few terms, there will be few suggestions or none.
 
@@ -34,11 +34,11 @@ There are two ways to bring a vocabulary into Tainacan:
 
 Check the license of a vocabulary before importing or copying its terms.
 
-Concepts the AI finds important but that do not exist in any taxonomy are shown separately, as candidates for new terms. The interface is available in English and Brazilian Portuguese, and the taxonomies and item records can be in any language. The plugin works with any OpenAI-compatible API; the default is Groq, which has a free plan.
+Concepts the AI finds important but that do not exist in any taxonomy are shown separately; the cataloguer can choose a taxonomy for each one to create it as a new term, in taxonomies that allow new terms. The interface is available in English and Brazilian Portuguese, and the taxonomies and item records can be in any language. For the AI, the plugin uses the AI connectors of WordPress (Settings > Connectors, from WordPress 7.0) when they are configured. Otherwise it uses any OpenAI-compatible API with its own key; the default is Groq, which has a free plan.
 
 == External services ==
 
-This plugin connects to an external AI API to identify the main concepts of an item. By default it uses Groq (https://groq.com), and the address can be changed to any other OpenAI-compatible API in Settings > Thesaurus Indexer.
+This plugin sends data to an AI service to suggest terms for an item. When the AI connectors of WordPress are configured (Settings > Connectors), the request goes to the provider chosen there, under that provider's terms. If the connector fails and the plugin also has its own key, the request is sent again with that key. Without a connector, the plugin uses its own setting: by default Groq (https://groq.com), and the address can be changed to any other OpenAI-compatible API in Settings > Thesaurus Indexer.
 
 What is sent: the text fields of the item (title, description and other text metadata, cut to a maximum size), the terms of the collection taxonomies, and the API key you configured.
 
@@ -53,9 +53,9 @@ If you use another provider, its own terms and privacy policy apply. To keep all
 
 1. Install and activate Tainacan.
 2. Install this plugin from Plugins > Add New, or upload the .zip file in Plugins > Add New > Upload Plugin, and activate it.
-3. In Settings > Thesaurus Indexer, paste an API key. A free Groq key can be created at https://console.groq.com/keys
+3. Configure the AI: set up a connector in Settings > Connectors (WordPress 7.0+), or paste an API key in Settings > Thesaurus Indexer. A free Groq key can be created at https://console.groq.com/keys
 4. Open Tainacan > Other > Thesaurus Indexer and choose a collection. The "Vocabularies of this collection" box shows the taxonomies in use; click "Use ..." to add another taxonomy of the site to the collection with one click.
-5. Click "Suggest terms" on an item, review and apply.
+5. Click "Suggest terms" on an item (or "Suggest terms with AI" in the item edition form), review and apply.
 
 == Frequently Asked Questions ==
 
@@ -86,6 +86,15 @@ The settings and the API key are deleted. The taxonomies and the terms already a
 == Changelog ==
 
 = 0.4.0 =
+* Each suggested term shows the passage of the record that supports it; terms without a matching passage come unchecked.
+* "Suggest terms with AI" button in the Tainacan item edition form.
+* Uses the AI connectors of WordPress 7.0+ when available.
+* Concepts not found in the taxonomies can be created as new terms, only in fields that allow new terms.
+* Fields that take only one term show the suggestions as a single choice, and the current term can be kept.
+* A notice is shown while the AI prepares the suggestions.
+* If the WordPress AI connector fails and the plugin also has its own key, the plugin tries the key before showing an error.
+* Short error messages, with the technical details of the AI provider in "Show details".
+* Fixed: the AI connectors of WordPress were not detected.
 * One-click button to use a site taxonomy in a collection, without editing the collection metadata.
 * Import of thesauri published as SKOS (RDF/XML, Turtle or N-Triples) as Tainacan taxonomies.
 * New name: Thesaurus Indexer for Tainacan.

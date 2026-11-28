@@ -27,12 +27,27 @@ msgstr ""
 "Não é preciso enviar nenhum vocabulário: quanto melhores as taxonomias da "
 "coleção, melhores as sugestões."
 
+msgid "AI"
+msgstr "Inteligência artificial"
+
 msgid ""
-"Any OpenAI-compatible API works. The default is Groq, which has a free plan."
-" Create a key at:"
+"The AI connectors of WordPress are configured, and the plugin is using them."
+" The key below is not needed."
 msgstr ""
-"Qualquer API compatível com a da OpenAI funciona. O padrão é o Groq, que tem"
-" plano gratuito. Crie a chave em:"
+"Os conectores de IA do WordPress estão configurados, e o plugin está usando "
+"eles. A chave abaixo não é necessária."
+
+msgid ""
+"If your WordPress has AI connectors (Settings → Connectors, from WordPress "
+"7.0), configure one there and the plugin uses it automatically. Otherwise, "
+"add a key from any OpenAI-compatible API below. The default is Groq, which "
+"has a free plan. Create a key at:"
+msgstr ""
+"Se o seu WordPress tem conectores de IA (Configurações → Conectores, a "
+"partir do WordPress 7.0), configure um lá e o plugin passa a usá-lo "
+"automaticamente. Se não tiver, cadastre abaixo uma chave de qualquer API "
+"compatível com a OpenAI. O padrão é o Groq, que tem plano gratuito. Crie uma"
+" chave em:"
 
 msgid ""
 "The text fields of each item you index, and the terms of the collection "
@@ -53,8 +68,22 @@ msgstr "Modelo"
 msgid "Save settings"
 msgstr "Salvar configurações"
 
-msgid "Add your API key in Settings → Thesaurus Indexer."
-msgstr "Cadastre a chave da API em Configurações → Indexador por Tesauro."
+msgid "Suggest terms with AI"
+msgstr "Sugerir termos com IA"
+
+msgid ""
+"Opens the suggestions for this item in a new tab. Save the item first, so "
+"the AI reads the latest text."
+msgstr ""
+"Abre as sugestões para este item em outra aba. Salve o item antes, para a IA"
+" ler o texto mais recente."
+
+msgid ""
+"No AI is configured. Set up an AI connector in Settings → Connectors, or add"
+" an API key in Settings → Thesaurus Indexer."
+msgstr ""
+"Nenhuma IA configurada. Configure um conector de IA em Configurações → "
+"Conectores, ou cadastre uma chave em Configurações → Indexador por Tesauro."
 
 msgid "The API returned an error: %s"
 msgstr "A API respondeu com erro: %s"
@@ -64,6 +93,29 @@ msgstr "sem detalhes"
 
 msgid "The AI did not answer in the expected format."
 msgstr "A IA não respondeu no formato esperado."
+
+msgid ""
+"The AI provider did not accept the key. Check the key in Settings → "
+"Connectors or Settings → Thesaurus Indexer."
+msgstr ""
+"O provedor de IA não aceitou a chave. Confira a chave em Configurações → "
+"Conectores ou Configurações → Thesaurus Indexer."
+
+msgid ""
+"The usage limit of the AI account was reached. Try again later, or check the"
+" plan of the AI account."
+msgstr ""
+"O limite de uso da conta de IA foi atingido. Tente mais tarde ou confira o "
+"plano da conta de IA."
+
+msgid "The AI provider did not answer. Try again in a few minutes."
+msgstr "O provedor de IA não respondeu. Tente de novo em alguns minutos."
+
+msgid "The AI could not suggest terms for this item."
+msgstr "A IA não conseguiu sugerir termos para este item."
+
+msgid "Show details"
+msgstr "Ver detalhes"
 
 msgid "Taxonomy \"%1$s\" created with %2$d term."
 msgid_plural "Taxonomy \"%1$s\" created with %2$d terms."
@@ -123,9 +175,12 @@ msgstr ""
 msgid "It was added to the collection as a new field."
 msgstr "Ela foi adicionada à coleção como um novo campo."
 
-msgid "To use it, add it to a collection as a Taxonomy metadatum."
+msgid ""
+"To use it, choose a collection in the \"Suggest terms\" tab and click the "
+"\"Use\" button."
 msgstr ""
-"Para usá-la, adicione-a a uma coleção como um metadado do tipo Taxonomia."
+"Para usá-la, escolha uma coleção na aba \"Sugerir termos\" e clique no botão"
+" \"Usar\"."
 
 msgid ""
 "Many thesauri are published as SKOS files. Upload one and the plugin creates"
@@ -182,6 +237,9 @@ msgstr ""
 msgid "\"%s\" is now used in this collection."
 msgstr "\"%s\" agora é usado nesta coleção."
 
+msgid "Open the item"
+msgstr "Abrir o item"
+
 msgid "No Tainacan collection found. Is Tainacan active?"
 msgstr "Nenhuma coleção do Tainacan encontrada. O Tainacan está ativo?"
 
@@ -203,6 +261,12 @@ msgstr "Termos atuais"
 msgid "(no title)"
 msgstr "(sem título)"
 
+msgid "The link has expired. Go back and try again."
+msgstr "O link expirou. Volte e tente de novo."
+
+msgid "You are not allowed to edit this item."
+msgstr "Você não tem permissão para editar este item."
+
 msgid "Item not found in this collection."
 msgstr "Item não encontrado nesta coleção."
 
@@ -219,14 +283,46 @@ msgstr ""
 "As taxonomias desta coleção têm mais de %d termos, o que é demais para "
 "enviar à IA de uma vez."
 
+msgid "Asking the AI for suggestions. This takes a few seconds…"
+msgstr "Pedindo sugestões à IA. Isso leva alguns segundos…"
+
+msgid "Show the suggestions"
+msgstr "Mostrar as sugestões"
+
 msgid "Suggested terms"
 msgstr "Termos sugeridos"
 
 msgid "No term of the collection taxonomies fits this item."
 msgstr "Nenhum termo das taxonomias da coleção serve para este item."
 
+msgid "this field takes only one term"
+msgstr "este campo aceita um termo só"
+
+msgid "Keep the current term: %s"
+msgstr "Manter o termo atual: %s"
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid ""
+"The AI did not point to a passage of the record that supports this term. "
+"Check before applying."
+msgstr ""
+"A IA não apontou um trecho da ficha que justifique este termo. Confira antes"
+" de aplicar."
+
 msgid "Concepts not found in the taxonomies"
 msgstr "Conceitos que não estão nas taxonomias"
+
+msgid ""
+"If a concept is useful for the collection, choose the taxonomy where it "
+"should be created: it becomes a new term and is applied to the item."
+msgstr ""
+"Se um conceito for útil para a coleção, escolha a taxonomia em que ele deve "
+"ser criado: ele vira um termo novo e é aplicado ao item."
+
+msgid "Do not create"
+msgstr "Não criar"
 
 msgid ""
 "They may be worth adding to a taxonomy, if they are useful for the "
@@ -240,9 +336,6 @@ msgstr "Aplicar termos marcados"
 
 msgid "Back to items"
 msgstr "Voltar para os itens"
-
-msgid "You are not allowed to edit this item."
-msgstr "Você não tem permissão para editar este item."
 
 msgid "Vocabularies of this collection"
 msgstr "Vocabulários desta coleção"

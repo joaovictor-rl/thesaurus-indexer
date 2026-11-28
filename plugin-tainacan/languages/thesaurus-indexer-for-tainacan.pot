@@ -22,9 +22,19 @@ msgid ""
 "the collection, the better the suggestions."
 msgstr ""
 
+msgid "AI"
+msgstr ""
+
 msgid ""
-"Any OpenAI-compatible API works. The default is Groq, which has a free plan."
-" Create a key at:"
+"The AI connectors of WordPress are configured, and the plugin is using them."
+" The key below is not needed."
+msgstr ""
+
+msgid ""
+"If your WordPress has AI connectors (Settings → Connectors, from WordPress "
+"7.0), configure one there and the plugin uses it automatically. Otherwise, "
+"add a key from any OpenAI-compatible API below. The default is Groq, which "
+"has a free plan. Create a key at:"
 msgstr ""
 
 msgid ""
@@ -44,7 +54,17 @@ msgstr ""
 msgid "Save settings"
 msgstr ""
 
-msgid "Add your API key in Settings → Thesaurus Indexer."
+msgid "Suggest terms with AI"
+msgstr ""
+
+msgid ""
+"Opens the suggestions for this item in a new tab. Save the item first, so "
+"the AI reads the latest text."
+msgstr ""
+
+msgid ""
+"No AI is configured. Set up an AI connector in Settings → Connectors, or add"
+" an API key in Settings → Thesaurus Indexer."
 msgstr ""
 
 msgid "The API returned an error: %s"
@@ -54,6 +74,25 @@ msgid "no details"
 msgstr ""
 
 msgid "The AI did not answer in the expected format."
+msgstr ""
+
+msgid ""
+"The AI provider did not accept the key. Check the key in Settings → "
+"Connectors or Settings → Thesaurus Indexer."
+msgstr ""
+
+msgid ""
+"The usage limit of the AI account was reached. Try again later, or check the"
+" plan of the AI account."
+msgstr ""
+
+msgid "The AI provider did not answer. Try again in a few minutes."
+msgstr ""
+
+msgid "The AI could not suggest terms for this item."
+msgstr ""
+
+msgid "Show details"
 msgstr ""
 
 msgid "Taxonomy \"%1$s\" created with %2$d term."
@@ -106,7 +145,9 @@ msgstr ""
 msgid "It was added to the collection as a new field."
 msgstr ""
 
-msgid "To use it, add it to a collection as a Taxonomy metadatum."
+msgid ""
+"To use it, choose a collection in the \"Suggest terms\" tab and click the "
+"\"Use\" button."
 msgstr ""
 
 msgid ""
@@ -158,6 +199,9 @@ msgstr ""
 msgid "\"%s\" is now used in this collection."
 msgstr ""
 
+msgid "Open the item"
+msgstr ""
+
 msgid "No Tainacan collection found. Is Tainacan active?"
 msgstr ""
 
@@ -179,6 +223,12 @@ msgstr ""
 msgid "(no title)"
 msgstr ""
 
+msgid "The link has expired. Go back and try again."
+msgstr ""
+
+msgid "You are not allowed to edit this item."
+msgstr ""
+
 msgid "Item not found in this collection."
 msgstr ""
 
@@ -193,13 +243,41 @@ msgid ""
 " to send to the AI at once."
 msgstr ""
 
+msgid "Asking the AI for suggestions. This takes a few seconds…"
+msgstr ""
+
+msgid "Show the suggestions"
+msgstr ""
+
 msgid "Suggested terms"
 msgstr ""
 
 msgid "No term of the collection taxonomies fits this item."
 msgstr ""
 
+msgid "this field takes only one term"
+msgstr ""
+
+msgid "Keep the current term: %s"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid ""
+"The AI did not point to a passage of the record that supports this term. "
+"Check before applying."
+msgstr ""
+
 msgid "Concepts not found in the taxonomies"
+msgstr ""
+
+msgid ""
+"If a concept is useful for the collection, choose the taxonomy where it "
+"should be created: it becomes a new term and is applied to the item."
+msgstr ""
+
+msgid "Do not create"
 msgstr ""
 
 msgid ""
@@ -211,9 +289,6 @@ msgid "Apply checked terms"
 msgstr ""
 
 msgid "Back to items"
-msgstr ""
-
-msgid "You are not allowed to edit this item."
 msgstr ""
 
 msgid "Vocabularies of this collection"
