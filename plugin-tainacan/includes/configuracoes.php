@@ -30,8 +30,13 @@ function thindex_tela_config()
     <div class="wrap">
         <h1><?php esc_html_e('Thesaurus Indexer settings', 'thesaurus-indexer-for-tainacan'); ?></h1>
         <p><?php esc_html_e('The plugin suggests terms from the taxonomies each collection already uses in Tainacan. There is no vocabulary to upload: the better the taxonomies of the collection, the better the suggestions.', 'thesaurus-indexer-for-tainacan'); ?></p>
-        <p><?php esc_html_e('Any OpenAI-compatible API works. The default is Groq, which has a free plan. Create a key at:', 'thesaurus-indexer-for-tainacan'); ?>
-            <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a></p>
+        <h2><?php esc_html_e('AI', 'thesaurus-indexer-for-tainacan'); ?></h2>
+        <?php if (thindex_conectores_disponiveis()) : ?>
+            <div class="notice notice-success inline"><p><?php esc_html_e('The AI connectors of WordPress are configured, and the plugin is using them. The key below is not needed.', 'thesaurus-indexer-for-tainacan'); ?></p></div>
+        <?php else : ?>
+            <p><?php esc_html_e('If your WordPress has AI connectors (Settings → Connectors, from WordPress 7.0), configure one there and the plugin uses it automatically. Otherwise, add a key from any OpenAI-compatible API below. The default is Groq, which has a free plan. Create a key at:', 'thesaurus-indexer-for-tainacan'); ?>
+                <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a></p>
+        <?php endif; ?>
         <p><?php esc_html_e('The text fields of each item you index, and the terms of the collection taxonomies, are sent to this API.', 'thesaurus-indexer-for-tainacan'); ?></p>
         <form method="post" action="options.php">
             <?php settings_fields('thindex'); ?>
