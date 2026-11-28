@@ -1,5 +1,5 @@
 === Thesaurus Indexer for Tainacan ===
-Contributors: CONTA-WORDPRESS-ORG
+Contributors: joaovictorrl
 Tags: tainacan, indexing, thesaurus, taxonomy, museums
 Requires at least: 6.5
 Tested up to: 7.1
