@@ -78,3 +78,28 @@ function thindex_termos_contidos($conceito, $lista)
     }
     return $achados;
 }
+
+// confere se o trecho citado pela IA está na ficha, sem ligar para maiúsculas, acentos e pontuação.
+// A IA às vezes troca uma palavrinha ("na festa" em vez de "da festa"), então a conferência olha
+// as palavras com 4 letras ou mais: todas precisam estar na ficha. Uma palavra que não aparece na
+// ficha ("estrutura de metal" numa cadeira de madeira) é sinal de que a IA pode ter inventado
+function thindex_trecho_na_ficha($trecho, $ficha)
+{
+    $palavras = function ($texto) {
+        $texto = thindex_normalizar(preg_replace('/[^\p{L}\p{N}\s-]+/u', ' ', $texto));
+        return array_filter(explode(' ', $texto), function ($p) {
+            return mb_strlen($p) >= 4;
+        });
+    };
+    $do_trecho = $palavras($trecho);
+    if (!$do_trecho) {
+        return false;
+    }
+    $da_ficha = array_flip($palavras($ficha));
+    foreach ($do_trecho as $p) {
+        if (!isset($da_ficha[$p])) {
+            return false;
+        }
+    }
+    return true;
+}
