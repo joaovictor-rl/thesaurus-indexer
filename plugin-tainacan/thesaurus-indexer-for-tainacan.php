@@ -32,3 +32,4 @@ require_once THINDEX_DIR . '/includes/configuracoes.php';
 require_once THINDEX_DIR . '/includes/tainacan.php';
 require_once THINDEX_DIR . '/includes/pagina.php';
 require_once THINDEX_DIR . '/includes/importar.php';
+require_once THINDEX_DIR . '/includes/ficha.php';
