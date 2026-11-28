@@ -63,7 +63,16 @@ function thindex_tela()
     if ($aplicados !== null) {
         /* translators: %d: number of terms applied */
         $mensagem = sprintf(_n('%d term applied to the item.', '%d terms applied to the item.', $aplicados, 'thesaurus-indexer-for-tainacan'), $aplicados);
-        echo '<div class="notice notice-success"><p>' . esc_html($mensagem) . '</p></div>';
+        $voltar = '';
+        $aplicado_em = thindex_parametro('aplicado_em');
+        if ($aplicado_em && $colecao) {
+            $voltar = sprintf(
+                ' <a href="%s">%s</a>',
+                esc_url(admin_url('admin.php?page=tainacan_admin#/collections/' . $colecao . '/items/' . $aplicado_em . '/edit')),
+                esc_html__('Open the item', 'thesaurus-indexer-for-tainacan')
+            );
+        }
+        echo '<div class="notice notice-success"><p>' . esc_html($mensagem) . $voltar . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $voltar já foi escapado acima
     }
 
     thindex_escolher_colecao($colecao);
@@ -140,7 +149,14 @@ function thindex_lista_itens($colecao)
 
 function thindex_sugestoes($colecao, $item_id)
 {
-    check_admin_referer('thindex_sugerir_' . $item_id);
+    // o link vem da lista de itens (nonce do item) ou do botão na ficha do item (nonce geral da ficha)
+    $nonce = sanitize_text_field(wp_unslash($_GET['_wpnonce'] ?? ''));
+    if (!wp_verify_nonce($nonce, 'thindex_sugerir_' . $item_id) && !wp_verify_nonce($nonce, 'thindex_ficha')) {
+        wp_die(esc_html__('The link has expired. Go back and try again.', 'thesaurus-indexer-for-tainacan'));
+    }
+    if (!current_user_can('edit_post', $item_id)) {
+        wp_die(esc_html__('You are not allowed to edit this item.', 'thesaurus-indexer-for-tainacan'));
+    }
     $item = get_post($item_id);
     if (!$item || $item->post_type !== thindex_tipo_dos_itens($colecao)) {
         echo '<p>' . esc_html__('Item not found in this collection.', 'thesaurus-indexer-for-tainacan') . '</p>';
@@ -168,9 +184,19 @@ function thindex_sugestoes($colecao, $item_id)
         return;
     }
 
+    // a IA leva alguns segundos: a página aparece primeiro com um aviso e então se recarrega pedindo as sugestões,
+    // para o usuário não achar que travou
+    if (!thindex_parametro('carregar')) {
+        $url = thindex_url(['colecao' => $colecao, 'item' => $item_id, '_wpnonce' => $nonce, 'carregar' => 1]);
+        echo '<p><span class="spinner is-active" style="float:none;margin:0 .5em 0 0"></span>' . esc_html__('Asking the AI for suggestions. This takes a few seconds…', 'thesaurus-indexer-for-tainacan') . '</p>';
+        echo '<noscript><p><a class="button button-primary" href="' . esc_url($url) . '">' . esc_html__('Show the suggestions', 'thesaurus-indexer-for-tainacan') . '</a></p></noscript>';
+        wp_print_inline_script_tag('window.location.replace(' . wp_json_encode(esc_url_raw($url)) . ');');
+        return;
+    }
+
     $resultado = thindex_indexar($ficha, $taxonomias);
     if (is_wp_error($resultado)) {
-        echo '<div class="notice notice-error"><p>' . esc_html($resultado->get_error_message()) . '</p></div>';
+        thindex_mostrar_erro($resultado);
         return;
     }
 
@@ -185,20 +211,102 @@ function thindex_sugestoes($colecao, $item_id)
         <?php if (!$resultado['sugestoes']) : ?>
             <p><?php esc_html_e('No term of the collection taxonomies fits this item.', 'thesaurus-indexer-for-tainacan'); ?></p>
         <?php endif; ?>
-        <?php foreach ($resultado['sugestoes'] as $grupo) : ?>
-            <p style="margin-bottom:0"><strong><?php echo esc_html($grupo['nome']); ?></strong></p>
-            <?php foreach ($grupo['termos'] as $termo) : ?>
-                <label style="display:block;margin-left:1em"><input type="checkbox" name="termos[<?php echo esc_attr($grupo['id']); ?>][]" value="<?php echo esc_attr($termo); ?>" checked> <?php echo esc_html($termo); ?></label>
+        <?php
+        $por_id = array_column($taxonomias, null, 'id');
+        foreach ($resultado['sugestoes'] as $grupo) :
+            $unico = !empty($por_id[$grupo['id']]['unico']);
+            $nome_do_campo = 'termos[' . $grupo['id'] . '][]';
+            ?>
+            <p style="margin-bottom:0"><strong><?php echo esc_html($grupo['nome']); ?></strong>
+                <?php if ($unico) : ?>
+                    <span class="description"> — <?php esc_html_e('this field takes only one term', 'thesaurus-indexer-for-tainacan'); ?></span>
+                <?php endif; ?>
+            </p>
+            <?php
+            if ($unico) {
+                // o campo aceita um termo só: se o item já tem um, ele fica marcado ("manter o atual");
+                // se não tem, vem marcada a primeira sugestão com trecho confirmado
+                $atual = wp_get_object_terms($item_id, 'tnc_tax_' . $grupo['id'], ['fields' => 'names']);
+                $atual = is_wp_error($atual) ? [] : $atual;
+                $marcado = '';
+                if (!$atual) {
+                    foreach ($grupo['termos'] as $s) {
+                        if ($s['confirmado']) {
+                            $marcado = $s['termo'];
+                            break;
+                        }
+                    }
+                }
+                if (in_array($atual[0] ?? null, array_column($grupo['termos'], 'termo'), true)) {
+                    // o termo atual já está entre as sugestões: aparece só uma vez, como "manter"
+                    $grupo['termos'] = array_values(array_filter($grupo['termos'], function ($s) use ($atual) {
+                        return $s['termo'] !== $atual[0];
+                    }));
+                }
+                ?>
+                <label style="display:block;margin:0 0 .3em 1em">
+                    <input type="radio" name="<?php echo esc_attr($nome_do_campo); ?>" value="" <?php checked($marcado, ''); ?>>
+                    <?php
+                    echo esc_html($atual
+                        /* translators: %s: term the item already has */
+                        ? sprintf(__('Keep the current term: %s', 'thesaurus-indexer-for-tainacan'), $atual[0])
+                        : __('None', 'thesaurus-indexer-for-tainacan'));
+                    ?>
+                </label>
+                <?php
+            }
+            foreach ($grupo['termos'] as $s) :
+                ?>
+                <label style="display:block;margin:0 0 .3em 1em">
+                    <?php if ($unico) : ?>
+                        <input type="radio" name="<?php echo esc_attr($nome_do_campo); ?>" value="<?php echo esc_attr($s['termo']); ?>" <?php checked($marcado, $s['termo']); ?>>
+                    <?php else : ?>
+                        <input type="checkbox" name="<?php echo esc_attr($nome_do_campo); ?>" value="<?php echo esc_attr($s['termo']); ?>" <?php checked($s['confirmado']); ?>>
+                    <?php endif; ?>
+                    <?php echo esc_html($s['termo']); ?>
+                    <?php if ($s['trecho'] !== '') : ?>
+                        <span class="description">— “<?php echo esc_html(wp_trim_words($s['trecho'], 25)); ?>”</span>
+                    <?php endif; ?>
+                    <?php if (!$s['confirmado']) : ?>
+                        <br><span style="color:#b32d2e;margin-left:1.6em"><?php esc_html_e('The AI did not point to a passage of the record that supports this term. Check before applying.', 'thesaurus-indexer-for-tainacan'); ?></span>
+                    <?php endif; ?>
+                </label>
             <?php endforeach; ?>
         <?php endforeach; ?>
 
         <?php if ($resultado['sem_par']) : ?>
             <h3><?php esc_html_e('Concepts not found in the taxonomies', 'thesaurus-indexer-for-tainacan'); ?></h3>
-            <p><?php echo esc_html(implode('; ', $resultado['sem_par'])); ?></p>
-            <p class="description"><?php esc_html_e('They may be worth adding to a taxonomy, if they are useful for the collection.', 'thesaurus-indexer-for-tainacan'); ?></p>
+            <?php $abertas = array_values(array_filter($taxonomias, function ($t) { return $t['aceita_novos']; })); ?>
+            <?php if ($abertas) : ?>
+                <p class="description"><?php esc_html_e('If a concept is useful for the collection, choose the taxonomy where it should be created: it becomes a new term and is applied to the item.', 'thesaurus-indexer-for-tainacan'); ?></p>
+                <table class="widefat striped" style="max-width:40em">
+                    <tbody>
+                    <?php foreach ($resultado['sem_par'] as $i => $conceito) : ?>
+                        <tr>
+                            <td style="vertical-align:middle">
+                                <label for="thindex-novo-<?php echo esc_attr($i); ?>"><?php echo esc_html($conceito); ?></label>
+                                <input type="hidden" name="novos[<?php echo esc_attr($i); ?>][termo]" value="<?php echo esc_attr($conceito); ?>">
+                            </td>
+                            <td style="width:16em">
+                                <?php // começa em "Não criar": o termo novo só é criado quando a pessoa escolhe a taxonomia ?>
+                                <select id="thindex-novo-<?php echo esc_attr($i); ?>" name="novos[<?php echo esc_attr($i); ?>][taxonomia]" style="width:100%">
+                                    <option value=""><?php esc_html_e('Do not create', 'thesaurus-indexer-for-tainacan'); ?></option>
+                                    <?php foreach ($abertas as $t) : ?>
+                                        <option value="<?php echo esc_attr($t['id']); ?>"><?php echo esc_html($t['nome']); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php else : ?>
+                <p><?php echo esc_html(implode('; ', $resultado['sem_par'])); ?></p>
+                <p class="description"><?php esc_html_e('They may be worth adding to a taxonomy, if they are useful for the collection.', 'thesaurus-indexer-for-tainacan'); ?></p>
+            <?php endif; ?>
         <?php endif; ?>
 
-        <?php if ($resultado['sugestoes']) : ?>
+        <?php if ($resultado['sugestoes'] || $resultado['sem_par']) : ?>
             <?php submit_button(__('Apply checked terms', 'thesaurus-indexer-for-tainacan')); ?>
         <?php endif; ?>
     </form>
@@ -224,15 +332,44 @@ function thindex_aplicar()
         if (!$termos) {
             continue;
         }
-        // true = acrescenta aos termos que o item já tem, sem apagar nenhum
-        $resultado = wp_set_object_terms($item, $termos, 'tnc_tax_' . $t['id'], true);
+        if ($t['unico']) {
+            // campo de valor único: fica só o termo escolhido, no lugar do atual
+            $termos = [$termos[0]];
+        }
+        // nos campos de vários valores, true acrescenta aos termos que o item já tem, sem apagar nenhum
+        $resultado = wp_set_object_terms($item, $termos, 'tnc_tax_' . $t['id'], !$t['unico']);
         if (is_wp_error($resultado)) {
             wp_die(esc_html($resultado->get_error_message()));
         }
         $total += count($termos);
     }
 
-    wp_safe_redirect(thindex_url(['colecao' => $colecao, 'aplicados' => $total]));
+    // conceitos sem par para os quais o museólogo escolheu uma taxonomia: viram termos novos, só em taxonomias da coleção que aceitam termos novos
+    $abertas = [];
+    foreach (thindex_taxonomias_da_colecao($colecao) as $t) {
+        if ($t['aceita_novos']) {
+            $abertas[$t['id']] = $t;
+        }
+    }
+    $novos = (array) wp_unslash($_POST['novos'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cada campo é limpo abaixo
+    foreach ($novos as $novo) {
+        if (!is_array($novo)) {
+            continue;
+        }
+        // "Não criar" manda a taxonomia vazia, que vira 0 e é ignorada
+        $taxonomia = absint($novo['taxonomia'] ?? 0);
+        $nome = sanitize_text_field($novo['termo'] ?? '');
+        if ($nome === '' || !isset($abertas[$taxonomia])) {
+            continue;
+        }
+        $resultado = wp_set_object_terms($item, [$nome], 'tnc_tax_' . $taxonomia, true);
+        if (is_wp_error($resultado)) {
+            wp_die(esc_html($resultado->get_error_message()));
+        }
+        $total++;
+    }
+
+    wp_safe_redirect(thindex_url(['colecao' => $colecao, 'aplicados' => $total, 'aplicado_em' => $item]));
     exit;
 }
 

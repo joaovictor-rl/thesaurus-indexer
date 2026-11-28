@@ -36,8 +36,17 @@ function thindex_taxonomias_da_colecao($colecao_id)
         if (is_wp_error($termos) || !$termos) {
             continue;
         }
+        $entidade = \Tainacan\Repositories\Taxonomies::get_instance()->fetch($id);
+        $opcoes = $metadado->get_metadata_type_options();
+        $unico = $metadado->get_multiple() !== 'yes';
         $taxonomias[$id] = [
             'id' => $id,
+            // os "conceitos sem par" só viram termos novos quando a taxonomia e o campo da coleção permitem
+            // ("Create new term" ligado nos dois) e o campo aceita vários termos
+            'aceita_novos' => $entidade && $entidade->get_allow_insert() === 'yes'
+                && ($opcoes['allow_new_terms'] ?? 'no') === 'yes' && !$unico,
+            // campo de valor único: o museólogo escolhe um termo só, que substitui o atual
+            'unico' => $unico,
             // o nome da taxonomia ("Material") diz mais que o do campo, que às vezes fica só "Taxonomy"
             'nome' => get_the_title($id) ?: $metadado->get_name(),
             'termos' => array_values($termos),

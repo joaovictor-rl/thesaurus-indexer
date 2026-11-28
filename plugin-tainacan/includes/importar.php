@@ -274,7 +274,7 @@ function thindex_tela_importar()
         }
         $texto .= ' ' . ($ligada
             ? __('It was added to the collection as a new field.', 'thesaurus-indexer-for-tainacan')
-            : __('To use it, add it to a collection as a Taxonomy metadatum.', 'thesaurus-indexer-for-tainacan'));
+            : __('To use it, choose a collection in the "Suggest terms" tab and click the "Use" button.', 'thesaurus-indexer-for-tainacan'));
         echo '<div class="notice notice-success"><p>' . esc_html($texto) . '</p></div>';
     }
 
