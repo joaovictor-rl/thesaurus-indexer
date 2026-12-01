@@ -1,7 +1,7 @@
 === Thesaurus Indexer for Tainacan ===
 Contributors: joaovictorrl
 Tags: tainacan, indexing, thesaurus, taxonomy, museums
-Requires at least: 6.5
+Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: tainacan
@@ -34,26 +34,21 @@ There are two ways to bring a vocabulary into Tainacan:
 
 Check the license of a vocabulary before importing or copying its terms.
 
-Concepts the AI finds important but that do not exist in any taxonomy are shown separately; the cataloguer can choose a taxonomy for each one to create it as a new term, in taxonomies that allow new terms. The interface is available in English and Brazilian Portuguese, and the taxonomies and item records can be in any language. For the AI, the plugin uses the AI connectors of WordPress (Settings > Connectors, from WordPress 7.0) when they are configured. Otherwise it uses any OpenAI-compatible API with its own key; the default is Groq, which has a free plan.
+Concepts the AI finds important but that do not exist in any taxonomy are shown separately; the cataloguer can choose a taxonomy for each one to create it as a new term, in taxonomies that allow new terms. The taxonomies and item records can be in any language. For the AI, the plugin uses the AI Client of WordPress: the site administrator chooses the provider (such as Anthropic, Google or OpenAI) once, in Settings > Connectors, and the plugin does not store any API key.
 
 == External services ==
 
-This plugin sends data to an AI service to suggest terms for an item. When the AI connectors of WordPress are configured (Settings > Connectors), the request goes to the provider chosen there, under that provider's terms. If the connector fails and the plugin also has its own key, the request is sent again with that key. Without a connector, the plugin uses its own setting: by default Groq (https://groq.com), and the address can be changed to any other OpenAI-compatible API in Settings > Thesaurus Indexer.
+This plugin does not connect to any AI service by itself. It sends its requests through the AI Client of WordPress, to the provider the site administrator configured in Settings > Connectors, under that provider's terms of use and privacy policy.
 
-What is sent: the text fields of the item (title, description and other text metadata, cut to a maximum size), the terms of the collection taxonomies, and the API key you configured.
+What is sent: the text fields of the item (title, description and other text metadata, cut to a maximum size) and the terms of the collection taxonomies.
 
 When it is sent: only when a user clicks "Suggest terms" on an item. Nothing is sent automatically or in the background.
-
-Groq terms of use: https://groq.com/terms-of-use
-Groq privacy policy: https://groq.com/privacy
-
-If you use another provider, its own terms and privacy policy apply. To keep all data on your own server, point the plugin to a local OpenAI-compatible model, such as Ollama.
 
 == Installation ==
 
 1. Install and activate Tainacan.
 2. Install this plugin from Plugins > Add New, or upload the .zip file in Plugins > Add New > Upload Plugin, and activate it.
-3. Configure the AI: set up a connector in Settings > Connectors (WordPress 7.0+), or paste an API key in Settings > Thesaurus Indexer. A free Groq key can be created at https://console.groq.com/keys
+3. Set up an AI provider in Settings > Connectors.
 4. Open Tainacan > Other > Thesaurus Indexer and choose a collection. The "Vocabularies of this collection" box shows the taxonomies in use; click "Use ..." to add another taxonomy of the site to the collection with one click.
 5. Click "Suggest terms" on an item (or "Suggest terms with AI" in the item edition form), review and apply.
 
@@ -77,24 +72,23 @@ The terms of all the collection taxonomies are sent to the AI with each item, so
 
 = Does the collection data leave my server? =
 
-Yes: the text of the item and the terms of the taxonomies are sent to the configured AI API when you ask for suggestions. See "External services" above. To keep everything on your server, use a local OpenAI-compatible model, such as Ollama.
+Yes: the text of the item and the terms of the taxonomies are sent to the AI provider configured in Settings > Connectors when you ask for suggestions. See "External services" above.
 
 = What happens when I uninstall the plugin? =
 
-The settings and the API key are deleted. The taxonomies and the terms already applied to items are kept, because they are part of the collection.
+Nothing is left behind by the plugin. The taxonomies and the terms already applied to items are kept, because they are part of the collection.
 
 == Changelog ==
 
 = 0.4.0 =
 * Each suggested term shows the passage of the record that supports it; terms without a matching passage come unchecked.
 * "Suggest terms with AI" button in the Tainacan item edition form.
-* Uses the AI connectors of WordPress 7.0+ when available.
 * Concepts not found in the taxonomies can be created as new terms, only in fields that allow new terms.
 * Fields that take only one term show the suggestions as a single choice, and the current term can be kept.
 * A notice is shown while the AI prepares the suggestions.
-* If the WordPress AI connector fails and the plugin also has its own key, the plugin tries the key before showing an error.
+* The AI goes only through the AI Client of WordPress (Settings > Connectors); the plugin no longer has its own API key setting. Requires WordPress 7.0.
+* Translations are now managed on translate.wordpress.org.
 * Short error messages, with the technical details of the AI provider in "Show details".
-* Fixed: the AI connectors of WordPress were not detected.
 * One-click button to use a site taxonomy in a collection, without editing the collection metadata.
 * Import of thesauri published as SKOS (RDF/XML, Turtle or N-Triples) as Tainacan taxonomies.
 * New name: Thesaurus Indexer for Tainacan.

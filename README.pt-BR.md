@@ -32,7 +32,7 @@ Confira a licença de cada vocabulário antes de usar.
 
 **Configuração (uma vez só, normalmente pela TI):**
 1. Baixe o `.zip` na página de [Releases](../../releases) e envie em **Plugins → Adicionar novo → Enviar plugin**.
-2. Configure a IA: no WordPress 7.0 ou mais novo, basta ter um conector em **Configurações → Conectores**. Em versões anteriores, crie uma chave gratuita no [Groq](https://console.groq.com/keys) e cole em **Configurações → Indexador por Tesauro**.
+2. Configure um provedor de IA (Anthropic, Google, OpenAI…) em **Configurações → Conectores**. O plugin exige o WordPress 7.0 ou mais novo e usa o provedor configurado ali; ele não guarda nenhuma chave de API.
 
 **No dia a dia:**
 1. Abra **Tainacan → Outros → Indexador por Tesauro** e escolha a coleção.

@@ -32,7 +32,7 @@ Check the license of each vocabulary before using it.
 
 **Setup (once, usually by IT staff):**
 1. Download the `.zip` from the [Releases](../../releases) page and upload it in **Plugins → Add New → Upload Plugin**.
-2. Configure the AI: on WordPress 7.0 or newer, an AI connector in **Settings → Connectors** is enough. On older versions, create a free [Groq](https://console.groq.com/keys) API key and paste it in **Settings → Thesaurus Indexer**.
+2. Set up an AI provider (Anthropic, Google, OpenAI…) in **Settings → Connectors**. The plugin requires WordPress 7.0 or newer and uses the provider configured there; it does not store any API key.
 
 **Day to day:**
 1. Open **Tainacan → Other → Thesaurus Indexer** and choose the collection.
