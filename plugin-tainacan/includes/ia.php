@@ -27,7 +27,7 @@ Ficha do item:
 {ficha}';
 
 // os conectores de IA do WordPress (a partir da versão 7.0) deixam o administrador escolher o provedor
-// nas configurações do próprio site; quando estão configurados, o plugin usa eles em vez da chave própria
+// nas configurações do próprio site, e o plugin usa o que estiver configurado
 function thindex_conectores_disponiveis()
 {
     if (!function_exists('wp_ai_client_prompt')) {
@@ -52,52 +52,14 @@ function thindex_perguntar_pelos_conectores($pergunta)
     return is_wp_error($texto) ? $texto : (string) $texto;
 }
 
-function thindex_perguntar_pela_chave($pergunta)
-{
-    $config = thindex_config();
-    if (!$config['chave']) {
-        return new WP_Error('thindex_sem_ia', __('No AI is configured. Set up an AI connector in Settings → Connectors, or add an API key in Settings → Thesaurus Indexer.', 'thesaurus-indexer-for-tainacan'));
-    }
-
-    $resposta = wp_remote_post(rtrim($config['url'], '/') . '/chat/completions', [
-        'timeout' => 90,
-        'headers' => [
-            'Authorization' => 'Bearer ' . $config['chave'],
-            'Content-Type' => 'application/json',
-        ],
-        'body' => wp_json_encode([
-            'model' => $config['modelo'],
-            'max_tokens' => 2000,
-            'messages' => [['role' => 'user', 'content' => $pergunta]],
-        ]),
-    ]);
-    if (is_wp_error($resposta)) {
-        return $resposta;
-    }
-
-    $dados = json_decode(wp_remote_retrieve_body($resposta), true);
-    if (wp_remote_retrieve_response_code($resposta) !== 200) {
-        return new WP_Error('thindex_api', sprintf(
-            /* translators: %s: error message returned by the API */
-            __('The API returned an error: %s', 'thesaurus-indexer-for-tainacan'),
-            $dados['error']['message'] ?? __('no details', 'thesaurus-indexer-for-tainacan')
-        ), ['status' => wp_remote_retrieve_response_code($resposta)]);
-    }
-    return (string) ($dados['choices'][0]['message']['content'] ?? '');
-}
-
 function thindex_perguntar_ia($pergunta)
 {
-    if (thindex_conectores_disponiveis()) {
-        $texto = thindex_perguntar_pelos_conectores($pergunta);
-        // plano B: se o conector falhar (cota esgotada, provedor fora do ar) e houver uma chave própria salva,
-        // o plugin tenta por ela antes de mostrar o erro
-        if (is_wp_error($texto) && thindex_config()['chave']) {
-            $texto = thindex_perguntar_pela_chave($pergunta);
-        }
-    } else {
-        $texto = thindex_perguntar_pela_chave($pergunta);
+    // a IA é sempre a que o administrador configurou no próprio WordPress (Configurações → Conectores);
+    // o plugin não guarda chave nem fala direto com nenhum provedor
+    if (!thindex_conectores_disponiveis()) {
+        return new WP_Error('thindex_sem_ia', __('No AI is configured. Set up an AI connector in Settings → Connectors (WordPress 7.0 or newer).', 'thesaurus-indexer-for-tainacan'));
     }
+    $texto = thindex_perguntar_pelos_conectores($pergunta);
     if (is_wp_error($texto)) {
         return $texto;
     }
@@ -196,10 +158,10 @@ function thindex_mostrar_erro($erro)
     if (in_array($codigo, ['thindex_sem_ia', 'thindex_formato'], true)) {
         $curta = $erro->get_error_message();
     } elseif ($status === 401 || $status === 403) {
-        $curta = __('The AI provider did not accept the key. Check the key in Settings → Connectors or Settings → Thesaurus Indexer.', 'thesaurus-indexer-for-tainacan');
+        $curta = __('The AI provider did not accept the key. Check the key in Settings → Connectors.', 'thesaurus-indexer-for-tainacan');
     } elseif ($status === 429) {
         $curta = __('The usage limit of the AI account was reached. Try again later, or check the plan of the AI account.', 'thesaurus-indexer-for-tainacan');
-    } elseif ($status >= 500 || $codigo === 'http_request_failed' || $codigo === 'prompt_network_error') {
+    } elseif ($status >= 500 || $codigo === 'prompt_network_error') {
         $curta = __('The AI provider did not answer. Try again in a few minutes.', 'thesaurus-indexer-for-tainacan');
     } else {
         $curta = __('The AI could not suggest terms for this item.', 'thesaurus-indexer-for-tainacan');

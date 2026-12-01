@@ -75,6 +75,16 @@ function thindex_tela()
         echo '<div class="notice notice-success"><p>' . esc_html($mensagem) . $voltar . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $voltar já foi escapado acima
     }
 
+    // sem conector de IA não há sugestões: avisa logo, com o caminho para configurar
+    if (!thindex_conectores_disponiveis()) {
+        printf(
+            '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
+            esc_html__('To get suggestions, an AI provider must be set up in WordPress.', 'thesaurus-indexer-for-tainacan'),
+            esc_url(admin_url('options-connectors.php')),
+            esc_html__('Open Settings → Connectors', 'thesaurus-indexer-for-tainacan')
+        );
+    }
+
     thindex_escolher_colecao($colecao);
 
     if ($item && $colecao) {
