@@ -202,7 +202,11 @@ function thindex_lista_itens($colecao)
     echo '</tbody></table>';
 
     $base = str_replace('999999999', '%#%', thindex_url(['colecao' => $colecao, 'pg' => 999999999]));
-    echo '<p>' . wp_kses_post(paginate_links(['base' => $base, 'format' => '', 'current' => $pagina, 'total' => $consulta->max_num_pages])) . '</p>';
+    // com uma página só, paginate_links() não devolve nada
+    $paginas = paginate_links(['base' => $base, 'format' => '', 'current' => $pagina, 'total' => $consulta->max_num_pages]);
+    if ($paginas) {
+        echo '<p>' . wp_kses_post($paginas) . '</p>';
+    }
 }
 
 function thindex_sugestoes($colecao, $item_id)
