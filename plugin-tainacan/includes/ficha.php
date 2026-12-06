@@ -15,7 +15,7 @@ add_action('tainacan-register-admin-hooks', function () {
 
 function thindex_botao_na_ficha()
 {
-    $base = add_query_arg('_wpnonce', wp_create_nonce('thindex_ficha'), thindex_url());
+    $base = thindex_url(['_wpnonce' => wp_create_nonce('thindex_ficha')]);
     ob_start();
     ?>
     <div class="field" id="thindex-ficha" data-base="<?php echo esc_url($base); ?>">
@@ -30,9 +30,9 @@ function thindex_botao_na_ficha()
 
 // o formulário do Tainacan é uma aplicação em JavaScript: o número da coleção e do item só existe
 // no endereço da página (#/collections/12/items/34/edit), então um script curto completa o link
-add_action('admin_enqueue_scripts', function () {
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- só identifica a tela do Tainacan
-    if (sanitize_key($_GET['page'] ?? '') !== 'tainacan_admin') {
+add_action('admin_enqueue_scripts', function ($tela) {
+    // só na tela de administração do Tainacan (menu "tainacan_admin")
+    if (strpos((string) $tela, 'tainacan_admin') === false) {
         return;
     }
     wp_register_script('thindex-ficha', false, [], '0.4.0', true);

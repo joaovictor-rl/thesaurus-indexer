@@ -15,20 +15,58 @@ add_action('admin_menu', function () {
 add_action('admin_post_thindex_aplicar', 'thindex_aplicar');
 add_action('admin_post_thindex_usar_taxonomia', 'thindex_usar_taxonomia');
 
-// parâmetros de navegação da página: só são lidos e viram números; a ação que grava dados (aplicar) usa nonce
-function thindex_parametro($nome, $padrao = 0)
-{
-    return isset($_GET[$nome]) ? absint($_GET[$nome]) : $padrao; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-}
+// todo link e formulário da página leva um nonce de navegação ("_thindex"); sem ele, ou com ele vencido,
+// os parâmetros do endereço são ignorados e a página abre no estado inicial
+const THINDEX_NAVEGAR = 'thindex_navegar';
 
 function thindex_url($parametros = [])
 {
+    if ($parametros) {
+        $parametros['_thindex'] = wp_create_nonce(THINDEX_NAVEGAR);
+    }
     return add_query_arg($parametros, admin_url('admin.php?page=thindex'));
+}
+
+function thindex_navegacao_valida()
+{
+    static $valida = null;
+    if ($valida === null) {
+        $nonce = isset($_GET['_thindex']) ? sanitize_text_field(wp_unslash($_GET['_thindex'])) : '';
+        $valida = $nonce !== '' && wp_verify_nonce($nonce, THINDEX_NAVEGAR);
+    }
+    return $valida;
+}
+
+// parâmetro numérico do endereço, lido só depois de conferir o nonce de navegação
+function thindex_parametro($nome, $padrao = 0)
+{
+    if (!thindex_navegacao_valida() || !isset($_GET[$nome])) {
+        return $padrao;
+    }
+    return absint($_GET[$nome]);
+}
+
+// parâmetro de texto do endereço, lido só depois de conferir o nonce de navegação
+function thindex_parametro_texto($nome)
+{
+    if (!thindex_navegacao_valida() || !isset($_GET[$nome])) {
+        return '';
+    }
+    return sanitize_text_field(wp_unslash($_GET[$nome]));
+}
+
+// a coleção só é aberta para quem pode vê-la; os itens, só para quem pode editá-los (ver thindex_lista_itens)
+function thindex_pode_ver_colecao($colecao)
+{
+    return $colecao && get_post_type($colecao) === 'tainacan-collection' && current_user_can('read_post', $colecao);
 }
 
 function thindex_tela()
 {
     $colecao = thindex_parametro('colecao');
+    if (!thindex_pode_ver_colecao($colecao)) {
+        $colecao = 0;
+    }
     $item = thindex_parametro('item');
 
     $importar = (bool) thindex_parametro('importar');
@@ -52,8 +90,7 @@ function thindex_tela()
 
     echo '<p>' . esc_html__('Suggests terms from the taxonomies of each collection, based on the text fields of the item. Nothing is saved without your confirmation.', 'thesaurus-indexer-for-tainacan') . '</p>';
 
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- só mostra o nome depois de ligar a taxonomia
-    $ligada = sanitize_text_field(wp_unslash($_GET['ligada'] ?? ''));
+    $ligada = thindex_parametro_texto('ligada');
     if ($ligada !== '') {
         /* translators: %s: taxonomy name */
         echo '<div class="notice notice-success"><p>' . esc_html(sprintf(__('"%s" is now used in this collection.', 'thesaurus-indexer-for-tainacan'), $ligada)) . '</p></div>';
@@ -65,7 +102,7 @@ function thindex_tela()
         $mensagem = sprintf(_n('%d term applied to the item.', '%d terms applied to the item.', $aplicados, 'thesaurus-indexer-for-tainacan'), $aplicados);
         $voltar = '';
         $aplicado_em = thindex_parametro('aplicado_em');
-        if ($aplicado_em && $colecao) {
+        if ($aplicado_em && $colecao && current_user_can('edit_post', $aplicado_em)) {
             $voltar = sprintf(
                 ' <a href="%s">%s</a>',
                 esc_url(admin_url('admin.php?page=tainacan_admin#/collections/' . $colecao . '/items/' . $aplicado_em . '/edit')),
@@ -99,6 +136,9 @@ function thindex_tela()
 function thindex_escolher_colecao($atual)
 {
     $colecoes = get_posts(['post_type' => 'tainacan-collection', 'post_status' => 'any', 'numberposts' => -1]);
+    $colecoes = array_values(array_filter($colecoes, function ($c) {
+        return current_user_can('read_post', $c->ID);
+    }));
     if (!$colecoes) {
         echo '<p>' . esc_html__('No Tainacan collection found. Is Tainacan active?', 'thesaurus-indexer-for-tainacan') . '</p>';
         return;
@@ -106,6 +146,7 @@ function thindex_escolher_colecao($atual)
     ?>
     <form method="get">
         <input type="hidden" name="page" value="thindex">
+        <input type="hidden" name="_thindex" value="<?php echo esc_attr(wp_create_nonce(THINDEX_NAVEGAR)); ?>">
         <label for="thindex-colecao"><?php esc_html_e('Collection:', 'thesaurus-indexer-for-tainacan'); ?></label>
         <select id="thindex-colecao" name="colecao">
             <?php foreach ($colecoes as $c) : ?>
@@ -122,9 +163,12 @@ function thindex_lista_itens($colecao)
     thindex_quadro_taxonomias($colecao);
 
     $pagina = max(1, thindex_parametro('pg', 1));
+    // 'perm' => 'editable' deixa de fora os rascunhos e itens privados que o usuário não pode editar;
+    // cada item ainda é conferido com edit_post antes de aparecer
     $consulta = new WP_Query([
         'post_type' => thindex_tipo_dos_itens($colecao),
-        'post_status' => ['publish', 'private', 'draft'],
+        'post_status' => ['publish', 'private', 'draft', 'pending', 'future'],
+        'perm' => 'editable',
         'posts_per_page' => 20,
         'paged' => $pagina,
         'orderby' => 'title',
@@ -142,6 +186,9 @@ function thindex_lista_itens($colecao)
         esc_html__('Current terms', 'thesaurus-indexer-for-tainacan')
     );
     foreach ($consulta->posts as $p) {
+        if (!current_user_can('edit_post', $p->ID)) {
+            continue;
+        }
         $termos = wp_get_object_terms($p->ID, get_object_taxonomies($p->post_type), ['fields' => 'names']);
         $link = wp_nonce_url(thindex_url(['colecao' => $colecao, 'item' => $p->ID]), 'thindex_sugerir_' . $p->ID);
         printf(
@@ -154,7 +201,8 @@ function thindex_lista_itens($colecao)
     }
     echo '</tbody></table>';
 
-    echo '<p>' . wp_kses_post(paginate_links(['base' => add_query_arg('pg', '%#%'), 'format' => '', 'current' => $pagina, 'total' => $consulta->max_num_pages])) . '</p>';
+    $base = str_replace('999999999', '%#%', thindex_url(['colecao' => $colecao, 'pg' => 999999999]));
+    echo '<p>' . wp_kses_post(paginate_links(['base' => $base, 'format' => '', 'current' => $pagina, 'total' => $consulta->max_num_pages])) . '</p>';
 }
 
 function thindex_sugestoes($colecao, $item_id)
@@ -332,6 +380,10 @@ function thindex_aplicar()
     if (!current_user_can('edit_post', $item)) {
         wp_die(esc_html__('You are not allowed to edit this item.', 'thesaurus-indexer-for-tainacan'));
     }
+    // os termos só podem ir para um item da própria coleção
+    if (get_post_type($item) !== thindex_tipo_dos_itens($colecao)) {
+        wp_die(esc_html__('Item not found in this collection.', 'thesaurus-indexer-for-tainacan'));
+    }
 
     $enviados = (array) wp_unslash($_POST['termos'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cada valor é conferido na lista abaixo
     $total = 0;
@@ -448,6 +500,6 @@ function thindex_usar_taxonomia()
         wp_die(esc_html($resultado->get_error_message()));
     }
 
-    wp_safe_redirect(thindex_url(['colecao' => $colecao, 'ligada' => rawurlencode($taxonomia->get_name())]));
+    wp_safe_redirect(thindex_url(['colecao' => $colecao, 'ligada' => $taxonomia->get_name()]));
     exit;
 }

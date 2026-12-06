@@ -228,20 +228,19 @@ function thindex_importar()
     $voltar([
         'criados' => $criados,
         'no_idioma' => $lido['no_idioma'],
-        'taxonomia' => rawurlencode($nome),
+        'taxonomia' => $nome,
         'ligada' => $colecao ? 1 : 0,
     ]);
 }
 
 function thindex_tela_importar()
 {
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- só mostram o resultado da importação
-    $erro = sanitize_key($_GET['erro'] ?? '');
-    $criados = absint($_GET['criados'] ?? 0);
-    $no_idioma = absint($_GET['no_idioma'] ?? 0);
-    $nome = sanitize_text_field(wp_unslash($_GET['taxonomia'] ?? ''));
-    $ligada = !empty($_GET['ligada']);
-    // phpcs:enable
+    // o resultado da importação chega pelo endereço, com o nonce de navegação (ver thindex_parametro)
+    $erro = sanitize_key(thindex_parametro_texto('erro'));
+    $criados = thindex_parametro('criados');
+    $no_idioma = thindex_parametro('no_idioma');
+    $nome = thindex_parametro_texto('taxonomia');
+    $ligada = (bool) thindex_parametro('ligada');
 
     $mensagens = [
         'envio' => __('The file could not be uploaded. Try again.', 'thesaurus-indexer-for-tainacan'),
