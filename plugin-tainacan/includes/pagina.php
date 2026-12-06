@@ -27,29 +27,21 @@ function thindex_url($parametros = [])
     return add_query_arg($parametros, admin_url('admin.php?page=thindex'));
 }
 
-function thindex_navegacao_valida()
-{
-    static $valida = null;
-    if ($valida === null) {
-        $nonce = isset($_GET['_thindex']) ? sanitize_text_field(wp_unslash($_GET['_thindex'])) : '';
-        $valida = $nonce !== '' && wp_verify_nonce($nonce, THINDEX_NAVEGAR);
-    }
-    return $valida;
-}
-
-// parâmetro numérico do endereço, lido só depois de conferir o nonce de navegação
+// parâmetro numérico do endereço: só é lido quando o nonce de navegação confere
 function thindex_parametro($nome, $padrao = 0)
 {
-    if (!thindex_navegacao_valida() || !isset($_GET[$nome])) {
+    if (!isset($_GET['_thindex'], $_GET[$nome])
+        || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_thindex'])), THINDEX_NAVEGAR)) {
         return $padrao;
     }
     return absint($_GET[$nome]);
 }
 
-// parâmetro de texto do endereço, lido só depois de conferir o nonce de navegação
+// parâmetro de texto do endereço: só é lido quando o nonce de navegação confere
 function thindex_parametro_texto($nome)
 {
-    if (!thindex_navegacao_valida() || !isset($_GET[$nome])) {
+    if (!isset($_GET['_thindex'], $_GET[$nome])
+        || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_thindex'])), THINDEX_NAVEGAR)) {
         return '';
     }
     return sanitize_text_field(wp_unslash($_GET[$nome]));
