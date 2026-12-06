@@ -109,7 +109,7 @@ Nothing is left behind by the plugin. The taxonomies and the terms already appli
 
 == Third-party libraries ==
 
-The plugin includes EasyRdf 1.1.1 (https://github.com/easyrdf/easyrdf), BSD 3-Clause License, used only to read SKOS files when a thesaurus is imported.
+The plugin includes EasyRdf 1.1.1 (https://github.com/easyrdf/easyrdf), BSD 3-Clause License, used only to read SKOS files when a thesaurus is imported. The bundled copy only adds the #[\ReturnTypeWillChange] attribute to a few methods, to avoid deprecation notices on PHP 8.1+.
 
 == References and inspiration ==
 
