@@ -36,6 +36,8 @@ Check the license of a vocabulary before importing or copying its terms.
 
 Concepts the AI finds important but that do not exist in any taxonomy are shown separately; the cataloguer can choose a taxonomy for each one to create it as a new term, in taxonomies that allow new terms. The taxonomies and item records can be in any language. For the AI, the plugin uses the AI Client of WordPress: the site administrator chooses the provider (such as Anthropic, Google or OpenAI) once, in Settings > Connectors, and the plugin does not store any API key.
 
+Development happens on GitHub: https://github.com/joaovictor-rl/thesaurus-indexer. Bug reports and contributions are welcome.
+
 == External services ==
 
 This plugin does not connect to any AI service by itself. It sends its requests through the AI Client of WordPress, to the provider the site administrator configured in Settings > Connectors, under that provider's terms of use and privacy policy.
