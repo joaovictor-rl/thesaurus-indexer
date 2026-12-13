@@ -1,6 +1,10 @@
 # Thesaurus Indexer
 
+![Thesaurus Indexer](docs/banner.png)
+
 [English](README.md) · **Português**
+
+**Instale pelo diretório oficial do WordPress.org:** [wordpress.org/plugins/thesaurus-indexer-for-tainacan](https://wordpress.org/plugins/thesaurus-indexer-for-tainacan/) (ou procure "Thesaurus Indexer" em Plugins → Adicionar novo).
 
 Plugin para o **Tainacan** que sugere termos de indexação para os itens de um acervo usando inteligência artificial. Os termos vêm das taxonomias que a instituição já usa no Tainacan, e nada é gravado sem a aprovação do profissional.
 

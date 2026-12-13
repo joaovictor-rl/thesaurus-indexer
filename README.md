@@ -1,6 +1,10 @@
 # Thesaurus Indexer
 
+![Thesaurus Indexer](docs/banner.png)
+
 **English** · [Português](README.pt-BR.md)
+
+**Install it from the official WordPress.org directory:** [wordpress.org/plugins/thesaurus-indexer-for-tainacan](https://wordpress.org/plugins/thesaurus-indexer-for-tainacan/) (or search for "Thesaurus Indexer" in Plugins → Add New).
 
 A plugin for **Tainacan** that suggests indexing terms for collection items using AI. The terms come from the taxonomies the institution already uses in Tainacan, and nothing is saved without the cataloguer's approval.
 
